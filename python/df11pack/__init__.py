@@ -51,15 +51,18 @@ def definition(pattern_dict, layout, name="python", format_version="0.5.0",
     ({"strip_prefix": [...], "drop": [...], "rename": [{"pattern", "replacement"}]})."""
     if layout not in LAYOUTS:
         raise ValueError(f"layout {layout!r}: one of {', '.join(LAYOUTS)}")
-    if not isinstance(pattern_dict, dict) or not pattern_dict:
-        raise ValueError("pattern_dict: a non-empty dict {module regex: [attributes]}")
+    if not isinstance(pattern_dict, dict):
+        raise TypeError("pattern_dict: a dict {module regex: [attributes]}")
+    if not pattern_dict:
+        raise ValueError("pattern_dict is empty")
     units = []
     for pattern, attrs in pattern_dict.items():
-        if isinstance(attrs, (str, bytes)) or not isinstance(pattern, str):
-            raise ValueError(f"pattern_dict entry {pattern!r}: {attrs!r} (attributes: a list of names)")
+        # Accept exactly a str key and a list or tuple of str; anything else is refused.
+        if not isinstance(pattern, str) or not isinstance(attrs, (list, tuple)) \
+                or not all(isinstance(a, str) for a in attrs):
+            raise TypeError(f"pattern_dict entry {pattern!r}: {attrs!r} "
+                            "(a regex string mapped to a list of attribute names)")
         attrs = list(attrs)
-        if not all(isinstance(a, str) for a in attrs):
-            raise ValueError(f"pattern_dict entry {pattern!r}: {attrs!r}")
         units.append({"pattern": pattern, "attrs": attrs})
     d = {"name": name, "layout": layout, "format_version": format_version,
          "threads_per_block": [512], "bytes_per_thread": 8, "source": source, "unit": units}
@@ -88,7 +91,8 @@ def compress(source, out, arch=None, *, pattern_dict=None, layout=None, name="py
     `out`. Give either `arch` (a built-in name or a path to a .toml definition) or
     `pattern_dict` and `layout` (see `definition`). `safe=True` decodes every unit and
     checks it against the source before writing it. `ram`: memory budget ("16G" or
-    bytes); `workers`: worker count. Raises ValueError on a bad definition or input."""
+    bytes); `workers`: worker count. Raises TypeError for an argument of the wrong type,
+    ValueError for a bad definition, option or input."""
     if (arch is None) == (pattern_dict is None):
         raise ValueError("give either arch or pattern_dict (with layout)")
     if arch is not None:

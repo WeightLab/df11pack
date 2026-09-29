@@ -24,7 +24,7 @@ def cast_file(src, dst):
     out, n_cast = {}, 0
     with safe_open(str(src), "pt") as f:
         meta = f.metadata()
-        for k in f.keys():
+        for k in f.keys():  # noqa: SIM118 (safe_open's keys(), not a dict)
             t = f.get_tensor(k)
             if t.dtype in FLOAT:
                 t, n_cast = t.to(torch.bfloat16), n_cast + 1

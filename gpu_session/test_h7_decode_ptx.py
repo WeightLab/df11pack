@@ -159,10 +159,10 @@ def setup_prototypes(cuda):
 def cu_check(cuda, code, what):
     if code != 0:
         msg = ctypes.c_char_p()
-        try:
-            cuda.cuGetErrorString(code, ctypes.byref(msg))
-            m = msg.value.decode() if msg.value else "?"
-        except Exception:
+        # Only for the message: the call returns a code, and the text may not decode.
+        if cuda.cuGetErrorString(code, ctypes.byref(msg)) == 0 and msg.value:
+            m = msg.value.decode(errors="replace")
+        else:
             m = "?"
         raise RuntimeError(f"driver API call failed: {what} -> CUresult {code} ({m})")
 
@@ -245,10 +245,10 @@ def _decode_in_context(cuda, unit_bytes, n_elements):
         return out_buf.raw
     finally:
         for dptr in list(device_ptrs.values()) + ([out_dptr] if out_dptr is not None else []):
-            try:
-                cuda._mem_free(dptr)
-            except Exception:
-                pass
+            # cuMemFree returns a code; warn, not raise, so an earlier error is not masked.
+            rc = cuda._mem_free(dptr)
+            if rc != 0:
+                print(f"warning: cuMemFree({dptr}) returned CUresult {rc}")
 
 
 def main():
@@ -292,7 +292,7 @@ def main():
             detail["cupy_output_sha256"] = common.sha256_hex(cupy_out)
             detail["cupy_output_len"] = len(cupy_out)
 
-            print(f"[H7] decoding the same unit via raw CUDA driver API / ctypes (question)...")
+            print("[H7] decoding the same unit via raw CUDA driver API / ctypes (question)...")
             driver_out = decode_with_driver_api(unit_bytes, n_elements)
             detail["driver_api_output_sha256"] = common.sha256_hex(driver_out)
             detail["driver_api_output_len"] = len(driver_out)
@@ -325,7 +325,7 @@ def main():
                     "from CuPy's decode of the identical input -- the two paths are not "
                     "equivalent."
                 )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- harness boundary: any error is a recorded ERROR
             status = "ERROR"
             summary = f"{e.__class__.__name__}: {e}"
             detail["traceback"] = traceback.format_exc()

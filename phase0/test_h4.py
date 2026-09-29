@@ -323,7 +323,7 @@ def compare_tables(our, ref, label, res):
 
 def compare_32bit(freqs, label, res):
     our_table, our_freqs, iterations = spec.get_32bit_codec(dict(freqs))
-    ref_codec, ref_freqs, ref_tbl = ref_get_32bit_codec(dict(freqs))
+    _ref_codec, ref_freqs, ref_tbl = ref_get_32bit_codec(dict(freqs))
 
     if iterations:
         res.luts_triggered += 1
@@ -505,7 +505,7 @@ def main():
     for freqs, label in cases:
         try:
             ok = run_case(freqs, label, res)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- any error in a case is a recorded failure
             ok = False
             fail_labels.append((label, f"EXCEPTION: {e!r}"))
             continue
@@ -527,7 +527,7 @@ def main():
     print(f"  ...ambiguous iterations where >=1 swap changed the table: {res.tie_iterations_changed_any}")
     print(f"  tie-sensitivity single-swap probes run    : {res.tie_sensitivity_tested}")
     print(f"  probes where final lengths CHANGED        : {res.tie_sensitivity_changed}")
-    print(f"  -- split by boundary_value --")
+    print("  -- split by boundary_value --")
     print(f"  boundary_value==1 probes: {res.tie_bv1_tested}, changed: {res.tie_bv1_changed}")
     print(f"  boundary_value>1  probes: {res.tie_bvgt1_tested}, changed: {res.tie_bvgt1_changed}")
     print(f"  boundary_value>1  ambiguous iterations: {res.tie_bvgt1_iterations}, "

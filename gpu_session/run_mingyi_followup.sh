@@ -24,7 +24,7 @@ log "df11pack: $($BIN --version); rustc $(rustc --version)"
 # A: the binding, with torch from the image
 [ -x $X/venv/bin/python ] || python3 -m venv --system-site-packages $X/venv
 PY=$X/venv/bin/python
-$X/venv/bin/pip install -q maturin safetensors huggingface_hub 2>&1 | tail -1
+$X/venv/bin/pip install -q maturin safetensors numpy huggingface_hub 2>&1 | tail -1   # numpy: safetensors writes torch tensors through it
 (cd python && VIRTUAL_ENV=$X/venv PATH=$X/venv/bin:$PATH maturin develop --release -q 2>&1 | tail -2)
 $X/venv/bin/pip freeze > $R/pip_freeze_binding.txt
 log "A: binding tests (torch $($PY -c 'import torch; print(torch.__version__)'))"
@@ -52,13 +52,13 @@ $BIN compress $C/models/diffusion_models/lumina_2_model_bf16.safetensors --arch 
 cp $W/lumina_df11/model.safetensors $C/models/diffusion_models/lumina2_df11pack.safetensors
 sha256sum $C/models/diffusion_models/lumina2_df11pack.safetensors | cut -c1-64 | sed 's/^/B: df11pack Lumina file sha256 /' | tee -a "$LOG"
 (cd $C && $CPY main.py --listen 127.0.0.1 --port 8188 --disable-auto-launch --cache-none > $R/comfyui_server.log 2>&1 &)
-for i in $(seq 1 60); do curl -s 127.0.0.1:8188/system_stats > /dev/null && break; sleep 5; done
+for _ in $(seq 1 60); do curl -s 127.0.0.1:8188/system_stats > /dev/null && break; sleep 5; done
 log "B: BF16, DF11, BF16, DF11, BF16 with another seed (--cache-none)"
 $CPY gpu_session/comfyui_load_test.py --bf16 lumina_2_model_bf16.safetensors --df11 lumina2_df11pack.safetensors \
     --clip gemma_2_2b_fp16.safetensors --vae ae.safetensors --out $R/comfyui_load_test_lumina2.json 2>&1 | tee -a "$LOG"
 grep "Prompt executed" $R/comfyui_server.log | tee -a "$LOG"
 cp $C/output/*.png $R/ 2>/dev/null
-kill $(pgrep -f "port 8188 --disable-auto-launch --cache-none" | head -1) 2>/dev/null
+P8188=$(pgrep -f "port 8188 --disable-auto-launch --cache-none" | head -1); [ -n "$P8188" ] && kill "$P8188"
 kill $MON
 sed -i "s#$W/#<workdir>/#g; s#$X/#<x>/#g; s#$ROOT/#<df11pack>/#g" $R/session.log $R/comfyui_server.log
 log "ALL DONE"

@@ -25,7 +25,7 @@ def case(name, freqs):
     uncapped = build_huffman_table(freqs)
     before = _max_code_len(uncapped)
     triggered = before > 32
-    table, capped_freqs, iters = get_32bit_codec(dict(freqs))
+    table, _capped_freqs, iters = get_32bit_codec(dict(freqs))
     after = _max_code_len(table)
     # Ambiguity that actually matters: more symbols share the boundary frequency
     # than there are slots, AND that frequency is above 1 (at 1 it is inert).

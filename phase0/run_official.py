@@ -3,7 +3,7 @@
 Produces the reference output df11pack is graded against, plus the H1/H2 data.
 GPU is never touched: the cupy stub in phase0/shim raises if it is.
 """
-import argparse, json, os, sys, threading, time
+import argparse, json, sys, threading, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -16,18 +16,20 @@ LAYER_ATTRS = ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj",
                "self_attn.o_proj", "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"]
 
 
-def rss_mb():
-    for line in open("/proc/self/status"):
-        if line.startswith("VmRSS:"):
-            return int(line.split()[1]) / 1024
+def _status_mb(field):
+    with open("/proc/self/status") as f:
+        for line in f:
+            if line.startswith(field):
+                return int(line.split()[1]) / 1024
     return 0.0
+
+
+def rss_mb():
+    return _status_mb("VmRSS:")
 
 
 def peak_mb():
-    for line in open("/proc/self/status"):
-        if line.startswith("VmHWM:"):
-            return int(line.split()[1]) / 1024
-    return 0.0
+    return _status_mb("VmHWM:")
 
 
 class Sampler(threading.Thread):

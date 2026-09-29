@@ -44,8 +44,8 @@ check() {   # name definition source_repo release_repo release_file [CAST=1]
     local name=$1 def=$2 src=$3 rel=$4 relf=$5; shift 5
     log "B: $name"
     env "$@" PY=$PY BIN=$BIN RAM=16G RESULTS=multimodal bash phase0/check_comfyui_release.sh $name \
-        $src $(rev $def source) '*' $rel $(rev $def release) $relf $def $W/$name 2>&1 | grep -E "CHECK|FAILED|config|tensors compared" | tee -a "$LOG"
-    rm -rf $W/$name
+        $src "$(rev "$def" source)" '*' $rel "$(rev "$def" release)" $relf $def $W/$name 2>&1 | grep -E "CHECK|FAILED|config|tensors compared" | tee -a "$LOG"
+    rm -rf "${W:?}/$name"
 }
 check qwen3-vl-8b-instruct qwen3-vl-mingyi Qwen/Qwen3-VL-8B-Instruct mingyi456/Qwen3-VL-8B-Instruct-DF11 model.safetensors
 log "B: qwen3-vl-8b-thinking (same definition; revisions read now)"
@@ -53,15 +53,15 @@ TS=$($PY -c "from huggingface_hub import HfApi; print(HfApi().model_info('Qwen/Q
 TR=$($PY -c "from huggingface_hub import HfApi; print(HfApi().model_info('mingyi456/Qwen3-VL-8B-Thinking-DF11').sha)")
 PY=$PY BIN=$BIN RAM=16G RESULTS=multimodal bash phase0/check_comfyui_release.sh qwen3-vl-8b-thinking \
     Qwen/Qwen3-VL-8B-Thinking $TS '*' mingyi456/Qwen3-VL-8B-Thinking-DF11 $TR model.safetensors qwen3-vl-mingyi $W/thinking \
-    2>&1 | grep -E "CHECK|FAILED|config|tensors compared" | tee -a "$LOG"; rm -rf $W/thinking
+    2>&1 | grep -E "CHECK|FAILED|config|tensors compared" | tee -a "$LOG"; rm -rf "${W:?}/thinking"
 check qwen2.5-vl-7b qwen2.5-vl-mingyi Qwen/Qwen2.5-VL-7B-Instruct mingyi456/Qwen2.5-VL-7B-Instruct-DF11 model.safetensors
 check qwen2.5-omni-7b qwen2.5-omni-mingyi Qwen/Qwen2.5-Omni-7B mingyi456/Qwen2.5-Omni-7B-DF11 model.safetensors
 check qwen3.5-9b qwen3.5-mingyi Qwen/Qwen3.5-9B mingyi456/Qwen3.5-9B-DF11 model.safetensors CAST=1
 log "B: krea2 (single file, cast to BF16)"
 env CAST=1 PY=$PY BIN=$BIN RAM=16G bash phase0/check_comfyui_release.sh krea2 \
-    Comfy-Org/Krea-2 $(rev krea2-comfyui source) diffusion_models/krea2_raw_bf16.safetensors \
-    mingyi456/Krea-2-Raw-DF11-ComfyUI $(rev krea2-comfyui release) krea2_raw_bf16-DF11.safetensors krea2-comfyui $W/krea2 \
-    2>&1 | grep -E "CHECK|FAILED|tensors compared|cast" | tee -a "$LOG"; rm -rf $W/krea2
+    Comfy-Org/Krea-2 "$(rev krea2-comfyui source)" diffusion_models/krea2_raw_bf16.safetensors \
+    mingyi456/Krea-2-Raw-DF11-ComfyUI "$(rev krea2-comfyui release)" krea2_raw_bf16-DF11.safetensors krea2-comfyui $W/krea2 \
+    2>&1 | grep -E "CHECK|FAILED|tensors compared|cast" | tee -a "$LOG"; rm -rf "${W:?}/krea2"
 
 # C: ComfyUI load test on the GPU
 C=$X/ComfyUI
@@ -85,7 +85,7 @@ $BIN compress $C/models/diffusion_models/lumina_2_model_bf16.safetensors --arch 
 cp $W/lumina_df11/model.safetensors $C/models/diffusion_models/lumina2_df11pack.safetensors
 sha256sum $C/models/diffusion_models/lumina2_df11pack.safetensors | cut -c1-64 | sed 's/^/C: df11pack Lumina file sha256 /' | tee -a "$LOG"
 (cd $C && $CPY main.py --listen 127.0.0.1 --port 8188 --disable-auto-launch > $R/comfyui_server.log 2>&1 &)
-for i in $(seq 1 60); do curl -s 127.0.0.1:8188/system_stats > /dev/null && break; sleep 5; done
+for _ in $(seq 1 60); do curl -s 127.0.0.1:8188/system_stats > /dev/null && break; sleep 5; done
 log "C: Lumina-Image-2.0, BF16 twice and df11pack's DF11 once"
 $CPY gpu_session/comfyui_load_test.py --bf16 lumina_2_model_bf16.safetensors --df11 lumina2_df11pack.safetensors \
     --clip gemma_2_2b_fp16.safetensors --vae ae.safetensors --out $R/comfyui_load_test_lumina2.json 2>&1 | tee -a "$LOG"

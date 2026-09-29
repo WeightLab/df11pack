@@ -102,7 +102,7 @@ def build_zeroed_copy(src_path, dst_path, luts_info, row, start_col, end_col, n_
     untouched."""
     with open(src_path, "rb") as f:
         data = bytearray(f.read())
-    s, _e = luts_info["data_offsets"]
+    _s, _e = luts_info["data_offsets"]
     # luts_info's data_offsets are relative to data_start; we need the
     # absolute file offset, computed by the caller and passed via
     # luts_info["_abs_start"].
@@ -147,7 +147,7 @@ def main():
             detail["n_luts"] = n_luts
             detail["n_elements"] = n_elements
 
-            runs, luts_arr = find_leaked_run(unit_bytes["luts"], n_luts)
+            runs, _luts_arr = find_leaked_run(unit_bytes["luts"], n_luts)
             detail["leaked_runs_found"] = [
                 {"row": r, "start_col": s, "end_col": e, "value": v} for r, s, e, v in runs
             ]
@@ -211,9 +211,9 @@ def main():
             detail["ground_truth"] = "source weights" if truth is not None else (
                 f"none: {args.source} not found, so the two decodes are compared only with each other")
 
-            print(f"[luts=correct] decoding ORIGINAL (leaked) unit via CuPy...")
+            print("[luts=correct] decoding ORIGINAL (leaked) unit via CuPy...")
             out_leaked = common.decode_with_cupy(unit_bytes, n_elements)
-            print(f"[luts=correct] decoding ZEROED-leak copy via CuPy...")
+            print("[luts=correct] decoding ZEROED-leak copy via CuPy...")
             out_zeroed = common.decode_with_cupy(zeroed_unit_bytes, n_elements)
 
             detail["decoded_leaked_sha256"] = common.sha256_hex(out_leaked)
@@ -251,7 +251,7 @@ def main():
                     f"must be REMOVED from PLAN step 1.6 and from COMPATIBILITY.md, not "
                     f"documented around."
                 )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- harness boundary: any error is a recorded ERROR
             status = "ERROR"
             summary = f"{e.__class__.__name__}: {e}"
             detail["traceback"] = traceback.format_exc()

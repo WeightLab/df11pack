@@ -23,7 +23,8 @@ df11pack.compress_state_dict(model.state_dict(), "out/", pattern_dict=PD, layout
 `layout` is one of `transformers`, `diffusers`, `diffusers-single`, `comfyui-native`
 (docs/DEFINITIONS.md in the repository). Options: `safe=True` (decode every unit and
 check it against the source before writing), `ram="16G"`, `workers=N`, and for a
-pattern_dict `file=` and `keys=` as in a TOML definition. Errors raise `ValueError`.
+pattern_dict `file=` and `keys=` as in a TOML definition. A wrong argument type raises
+`TypeError`; a bad definition, option or input raises `ValueError`.
 The call releases the GIL while it runs.
 
 `compress_state_dict` writes the tensors to disk first (as much space as the BF16

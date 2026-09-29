@@ -107,7 +107,7 @@ class Binding(unittest.TestCase):
             df11pack.compress(self.tmp / "src", self.tmp / "x")
 
     def test_options_are_checked(self):
-        with self.assertRaises(ValueError):          # attributes as a string
+        with self.assertRaises(TypeError):           # attributes as a string
             df11pack.compress(self.tmp / "src", self.tmp / "x", layout="transformers",
                               pattern_dict={r"model.layers.\d+": "self_attn.q_proj"})
         with self.assertRaises(ValueError):          # definition fields with a named arch

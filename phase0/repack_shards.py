@@ -88,7 +88,7 @@ def write_group(out_path, keys, manifest):
                 while remaining > 0:
                     chunk = src.read(min(COPY_BUF, remaining))
                     if not chunk:
-                        raise IOError(f"short read copying {key} from {m['src_path']}")
+                        raise OSError(f"short read copying {key} from {m['src_path']}")
                     out.write(chunk)
                     remaining -= len(chunk)
 

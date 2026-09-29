@@ -10,10 +10,9 @@ Shrinks two dimensions only:
   * vocabulary                    (151936 -> V, embedding rows sliced)
 Everything else keeps Qwen3-0.6B's real shapes.
 """
-import argparse, json, shutil
+import argparse, json
 from pathlib import Path
 
-import torch
 from safetensors import safe_open
 from safetensors.torch import save_file
 

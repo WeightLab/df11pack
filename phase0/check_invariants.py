@@ -443,7 +443,7 @@ def main(argv):
         print(f"Checking {path} ...")
         try:
             check_file(path, results)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- any error on a file is a recorded failure
             print(f"  ERROR: {e}")
             results.append(Result(path, "<file>", False, [Failure("INV-FILE", "<file>", str(e))]))
 

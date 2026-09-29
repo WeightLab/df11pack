@@ -14,6 +14,7 @@ that added the predictions (`../PREDICTIONS_followup.md`). Log: `session.log`,
    environment had none. numpy is now in the package's `torch` extra and in the docs.
    With numpy 2.5.3 installed by hand on the pod, all 9 passed
    (`binding_tests_with_numpy.txt`), the state_dict and shared-tensor tests included.
+   The committed script now installs numpy itself.
 2. ComfyUI a7169322 with ComfyUI-DFloat11-Extended 414506d, server started with
    `--cache-none` (`comfyui_server.log`, `comfyui_load_test_lumina2.json`, the PNGs):
    five prompts, each executed (server: 15.08, 14.59, 13.21, 14.74, 13.69 s). BF16,

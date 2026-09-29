@@ -22,7 +22,6 @@ single-file safetensors (~21 MiB for a Qwen3 layer unit), and then invokes
 the UNMODIFIED phase0/check_invariants.py as a subprocess on that temp file,
 one unit at a time, deleting it immediately after.
 """
-import json
 import os
 import subprocess
 import sys
@@ -77,7 +76,8 @@ def main(argv):
                 continue
             tmp_path = os.path.join(tmp, "unit.safetensors")
             write_group(tmp_path, keys, manifest)
-            result = subprocess.run([python, checker, tmp_path], capture_output=True, text=True)
+            result = subprocess.run([python, checker, tmp_path], capture_output=True, text=True,
+                                    check=False)   # the exit code is checked below
             passed = result.returncode == 0 and "1/1 units passed" in result.stdout
             if passed:
                 n_ok += 1

@@ -75,7 +75,7 @@ def build_skeleton_model(config_dir, torch, transformers):
 
 
 def run_forward(model_dir, config_dir, torch, transformers, dfloat11_cls, device, input_ids):
-    model, config = build_skeleton_model(config_dir, torch, transformers)
+    model, _config = build_skeleton_model(config_dir, torch, transformers)
     loaded = dfloat11_cls.from_pretrained(model_dir, bfloat16_model=model, device=device)
     loaded.eval()
     with torch.no_grad():
@@ -161,7 +161,7 @@ def main():
                     "baseline was exact. Physical tensor order DOES matter to the official "
                     "loader/kernel path."
                 )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- harness boundary: any error is a recorded ERROR
             status = "ERROR"
             summary = f"{e.__class__.__name__}: {e}"
             detail["traceback"] = traceback.format_exc()

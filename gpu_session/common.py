@@ -18,7 +18,6 @@ import math
 import os
 import struct
 import subprocess
-import sys
 import time
 from datetime import datetime, timezone
 
@@ -51,7 +50,7 @@ def read_tensor_bytes(path, data_start, info):
         f.seek(data_start + s)
         buf = f.read(e - s)
     if len(buf) != e - s:
-        raise IOError(f"short read for tensor in {path}: wanted {e - s}, got {len(buf)}")
+        raise OSError(f"short read for tensor in {path}: wanted {e - s}, got {len(buf)}")
     return buf
 
 
@@ -267,16 +266,19 @@ def sha256_hex(b):
 
 
 def gpu_info():
-    """Best-effort nvidia-smi summary; never raises."""
+    """Best-effort nvidia-smi summary for the record: a missing or failing nvidia-smi is
+    reported in the returned text, not raised."""
     try:
         out = subprocess.run(
             ["nvidia-smi", "--query-gpu=name,driver_version,memory.total",
              "--format=csv,noheader"],
-            capture_output=True, text=True, timeout=10,
+            capture_output=True, text=True, timeout=10, check=False,
         )
-        return out.stdout.strip()
-    except Exception as e:
+    except (OSError, subprocess.SubprocessError) as e:
         return f"<nvidia-smi unavailable: {e}>"
+    if out.returncode != 0:
+        return f"<nvidia-smi failed: exit {out.returncode}: {out.stderr.strip()}>"
+    return out.stdout.strip()
 
 
 def resolved_versions():
@@ -288,6 +290,6 @@ def resolved_versions():
         try:
             m = __import__(mod)
             out[mod] = getattr(m, "__version__", "unknown")
-        except Exception as e:
+        except (ImportError, OSError, RuntimeError) as e:   # missing, or no CUDA to load
             out[mod] = f"<not importable: {e.__class__.__name__}: {e}>"
     return out

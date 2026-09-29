@@ -39,7 +39,6 @@ Usage:
     test_h11_repack_inference.py [--src-dir PATH] [--out PATH]
 """
 import argparse
-import json
 import os
 import shutil
 import subprocess
@@ -68,7 +67,7 @@ def verify_script():
 
 
 def run_cmd(cmd, **kw):
-    r = subprocess.run(cmd, capture_output=True, text=True, **kw)
+    r = subprocess.run(cmd, capture_output=True, text=True, check=False, **kw)  # callers check the code
     return r.returncode, r.stdout, r.stderr
 
 
@@ -224,7 +223,7 @@ def main():
                     "the official loader or kernel path, contrary to the structural-only "
                     "confirmation in FINDINGS.md 0.8/H11."
                 )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- harness boundary: any error is a recorded ERROR
             status = "ERROR"
             summary = f"{e.__class__.__name__}: {e}"
             detail["traceback"] = traceback.format_exc()
