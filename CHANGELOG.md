@@ -14,8 +14,9 @@ versions may change the command line.
   with an earlier form of its rename rule that maps the checkpoint the same way).
 - A Python binding (`python/`, built with maturin; not on PyPI): `df11pack.compress`
   with a built-in name or a `pattern_dict` given at call time, and
-  `compress_state_dict` for tensors in memory. Tested to give the command's output on a
-  small synthetic Qwen3 model.
+  `compress_state_dict` for tensors in memory (needs torch, safetensors and numpy).
+  Tested to give the command's output on a small synthetic Qwen3 model; the state_dict
+  tests ran on a pod with torch.
 - `ArchDef::from_json`: a definition as JSON, with the checks a TOML one gets.
 - `phase0/cast_bf16.py`: cast a checkpoint to BF16 before compressing it.
 

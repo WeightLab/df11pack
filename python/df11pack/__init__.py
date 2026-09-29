@@ -118,7 +118,8 @@ def compress_state_dict(state_dict, out, *, tmp_dir=None, **kwargs):
     """Compress tensors held in memory (a dict of name -> torch.Tensor, e.g. a merged
     model's state_dict): they are written to a temporary safetensors file in `tmp_dir`
     (default: the parent of `out`), compressed as `compress` does, and the file is
-    removed. Needs torch and safetensors, and free disk space for the BF16 tensors.
+    removed. Needs torch, safetensors and numpy (safetensors writes through it), and free
+    disk space for the BF16 tensors.
     The names must be the ones the definition expects. Tensors that share memory (tied
     weights) are refused: drop the duplicate first, as save_pretrained does."""
     from safetensors.torch import save_file

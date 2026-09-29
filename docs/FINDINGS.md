@@ -1880,9 +1880,15 @@ Lumina-Image-2.0 file (SHA-256 cf33f6d2..., the release's) loaded with
 `DFloat11ModelLoader` gave exactly the BF16 model's 768 x 768 image, same workflow and
 seed. A second BF16 run meant as a determinism control was served from ComfyUI's cache
 (`comfyui_server.log`: "Prompt executed in 0.11 seconds", against 13.56 s and 9.71 s),
-so it shows nothing. One prompt, one seed, 768 x 768, 20 steps.
+so it shows nothing. One prompt, one seed, 768 x 768, 20 steps. Rerun the same day
+with the server's cache off (`--cache-none`; `phase0/results/multimodal/followup/`):
+five prompts executed (13.2-15.1 s each); BF16 twice, the DF11 file twice, and BF16
+against DF11 give the same pixels; another seed gives a different image (589,629 of
+589,824 pixels differ), so the comparison can fail.
 
 **Python binding** (`python/`): the same encoder, called from Python with a built-in
 name or a `pattern_dict`; `tests/test_binding.py` checks its output against the command's,
-file by file. The state_dict path writes a temporary safetensors file; its test needs
-torch and was skipped on the machine where the binding was built.
+file by file, on a small synthetic Qwen3 model. The state_dict path writes a temporary
+safetensors file; its tests ran on the follow-up pod (torch 2.9.1): they first failed
+because safetensors needs numpy to write torch tensors (now declared), then all 9 tests
+passed (`followup/binding_tests_with_numpy.txt`).

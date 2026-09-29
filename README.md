@@ -131,8 +131,9 @@ named by `DF11PACK_ARCH_DIR` (the file name without `.toml` is then the name
   (names, shapes, dtypes) only; 7 were not checked (above).
 - Loaded in ComfyUI on a GPU (A40, 2026-09-29): df11pack's Lumina-Image-2.0 file with
   ComfyUI-DFloat11-Extended's `DFloat11ModelLoader` gives exactly the BF16 model's
-  image, pixel for pixel: one prompt, one seed, 768 x 768, 20 steps
-  (`phase0/results/multimodal/comfyui_load_test_lumina2.json`). The file is
+  image, pixel for pixel: one prompt, one seed, 768 x 768, 20 steps; with ComfyUI's
+  cache off, each model twice gives the same pixels and another seed differs
+  (`phase0/results/multimodal/followup/comfyui_load_test_lumina2.json`). The file is
   byte-identical to mingyi456's release, so this shows his loader reads it, as
   expected. The other image models were not loaded; reports welcome.
 

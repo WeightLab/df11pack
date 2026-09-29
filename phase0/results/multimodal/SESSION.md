@@ -34,5 +34,6 @@ What happened, in order:
    Lumina-Image-2.0 DF11 file (SHA-256 cf33f6d2..., the same as mingyi456's release)
    loaded with `DFloat11ModelLoader` and gave exactly the BF16 model's image. The
    second BF16 run, meant as a determinism control, was served from ComfyUI's cache
-   (below), so it shows nothing about determinism. The
-   DF11 run did execute (another loader node; 10.0 s).
+   (server log: "Prompt executed in 0.11 seconds", against 13.56 s and 9.71 s), so it
+   shows nothing about determinism. The DF11 run did execute (another loader node).
+   Rerun with the cache off, a real control: `followup/SESSION.md`.

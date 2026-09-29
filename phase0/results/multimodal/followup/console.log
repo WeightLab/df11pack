@@ -1,0 +1,115 @@
+[13:01:56] start; df11pack 2b5cfca; NVIDIA A40, 46068 MiB, 580.159.04; Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz
+info: syncing channel updates for stable-x86_64-unknown-linux-gnu
+info: latest update on 2026-09-03 for version 1.98.1 (48a229cea 2026-09-01)
+info: downloading 2 components
+[13:02:26] df11pack: df11pack 0.1.1; rustc rustc 1.98.1 (48a229cea 2026-09-01)
+✏️ Setting installed package as editable
+🛠 Installed df11pack-0.1.1
+/usr/local/lib/python3.12/dist-packages/torch/_subclasses/functional_tensor.py:279: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+[13:02:58] A: binding tests (torch 2.9.1+cu128)
+Ran 9 tests in 2.100s
+
+FAILED (errors=1)
+torchaudio 2.9.1+cu128 requires torch==2.9.1, but you have torch 2.14.0 which is incompatible.
+[13:04:54] B: ComfyUI a7169322, Extended 414506d
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  wrote 1 safetensors file -> <workdir>/lumina_df11
+B: df11pack Lumina file sha256 cf33f6d2bac4ab788b62e3fe170169888d7495ec622f0a03e08b4f07eceb98d2
+[13:06:20] B: BF16, DF11, BF16, DF11, BF16 with another seed (--cache-none)
+{
+ "runs": {
+  "bf16": {
+   "ok": true,
+   "file": "bf16_00001_.png",
+   "seconds": 16.3,
+   "pixels_sha256": "5ce7b352e0e34e0ba3085b08a3a0bb9a6b7a66084e09ae7382353f822666bcc1",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 187.6126742892795
+  },
+  "df11": {
+   "ok": true,
+   "file": "df11_00001_.png",
+   "seconds": 16.1,
+   "pixels_sha256": "5ce7b352e0e34e0ba3085b08a3a0bb9a6b7a66084e09ae7382353f822666bcc1",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 187.6126742892795
+  },
+  "bf16_again": {
+   "ok": true,
+   "file": "bf16_again_00001_.png",
+   "seconds": 14.2,
+   "pixels_sha256": "5ce7b352e0e34e0ba3085b08a3a0bb9a6b7a66084e09ae7382353f822666bcc1",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 187.6126742892795
+  },
+  "df11_again": {
+   "ok": true,
+   "file": "df11_again_00001_.png",
+   "seconds": 16.2,
+   "pixels_sha256": "5ce7b352e0e34e0ba3085b08a3a0bb9a6b7a66084e09ae7382353f822666bcc1",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 187.6126742892795
+  },
+  "bf16_other_seed": {
+   "ok": true,
+   "file": "bf16_seed2_00001_.png",
+   "seconds": 14.1,
+   "pixels_sha256": "dfb72725572add8483966e51dacbc2097bf2fa13d4b73b142ccf4af960c33ab6",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 175.64904841670284
+  }
+ },
+ "compare": {
+  "bf16 vs df11": {
+   "pixels_differing": 0,
+   "max_abs_diff": 0,
+   "same_sha256": true
+  },
+  "bf16 vs bf16_again": {
+   "pixels_differing": 0,
+   "max_abs_diff": 0,
+   "same_sha256": true
+  },
+  "df11 vs df11_again": {
+   "pixels_differing": 0,
+   "max_abs_diff": 0,
+   "same_sha256": true
+  },
+  "bf16 vs bf16_other_seed": {
+   "pixels_differing": 589629,
+   "max_abs_diff": 255,
+   "same_sha256": false
+  }
+ },
+ "identical": true,
+ "other_seed_differs": true
+}
+[32m[INFO][0m [32mPrompt executed in 15.08 seconds[0m
+[32m[INFO][0m [32mPrompt executed in 14.59 seconds[0m
+[32m[INFO][0m [32mPrompt executed in 13.21 seconds[0m
+[32m[INFO][0m [32mPrompt executed in 14.74 seconds[0m
+[32m[INFO][0m [32mPrompt executed in 13.69 seconds[0m
+[13:07:37] ALL DONE
+Terminated

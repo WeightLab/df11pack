@@ -27,7 +27,8 @@ pattern_dict `file=` and `keys=` as in a TOML definition. Errors raise `ValueErr
 The call releases the GIL while it runs.
 
 `compress_state_dict` writes the tensors to disk first (as much space as the BF16
-tensors take): the compressor reads safetensors files. The names must be the ones the
+tensors take): the compressor reads safetensors files. Needs torch, safetensors and
+numpy (`pip install .[torch]`). The names must be the ones the
 definition expects; tensors that share memory (tied weights) are refused, keep one.
 `DF11PACK_ARCH_DIR` adds or overrides definitions by name, as for the command.
 

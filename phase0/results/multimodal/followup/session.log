@@ -1,0 +1,135 @@
+[13:01:56] start; df11pack 2b5cfca; NVIDIA A40, 46068 MiB, 580.159.04; Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz
+[13:02:26] df11pack: df11pack 0.1.1; rustc rustc 1.98.1 (48a229cea 2026-09-01)
+[13:02:58] A: binding tests (torch 2.9.1+cu128)
+test_arch_dir_adds_definitions (test_binding.Binding.test_arch_dir_adds_definitions) ... ok
+test_bad_input_is_refused (test_binding.Binding.test_bad_input_is_refused) ... ok
+test_builtin_name_matches_the_command (test_binding.Binding.test_builtin_name_matches_the_command) ... ok
+test_options_are_checked (test_binding.Binding.test_options_are_checked) ... ok
+test_pattern_dict_matches_the_command (test_binding.Binding.test_pattern_dict_matches_the_command) ... ok
+test_safe_mode_verifies_every_unit (test_binding.Binding.test_safe_mode_verifies_every_unit) ... ok
+test_shared_tensors_are_refused (test_binding.Binding.test_shared_tensors_are_refused) ... /usr/local/lib/python3.12/dist-packages/torch/_subclasses/functional_tensor.py:279: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+ok
+test_state_dict_matches_the_command (test_binding.Binding.test_state_dict_matches_the_command) ... ERROR
+test_the_pattern_dict_is_used (test_binding.Binding.test_the_pattern_dict_is_used) ... ok
+
+======================================================================
+ERROR: test_state_dict_matches_the_command (test_binding.Binding.test_state_dict_matches_the_command)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<df11pack>/python/tests/test_binding.py", line 156, in test_state_dict_matches_the_command
+    df11pack.compress_state_dict(sd, self.tmp / "by_sd", pattern_dict=QWEN3_4B,
+  File "<df11pack>/python/df11pack/__init__.py", line 139, in compress_state_dict
+    save_file({k: v.contiguous() for k, v in state_dict.items()}, path)
+  File "<x>/venv/lib/python3.12/site-packages/safetensors/torch.py", line 324, in save_file
+    _flatten_as_ptr(tensors, keep_references_alive), filename, metadata=metadata
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<x>/venv/lib/python3.12/site-packages/safetensors/torch.py", line 582, in _flatten_as_ptr
+    arr, tensor_ref = _to_ndarray(v)
+                      ^^^^^^^^^^^^^^
+  File "<x>/venv/lib/python3.12/site-packages/safetensors/torch.py", line 483, in _to_ndarray
+    import numpy as np
+ModuleNotFoundError: No module named 'numpy'
+
+----------------------------------------------------------------------
+Ran 9 tests in 2.100s
+
+FAILED (errors=1)
+[13:04:54] B: ComfyUI a7169322, Extended 414506d
+  wrote 1 safetensors file -> <workdir>/lumina_df11
+B: df11pack Lumina file sha256 cf33f6d2bac4ab788b62e3fe170169888d7495ec622f0a03e08b4f07eceb98d2
+[13:06:20] B: BF16, DF11, BF16, DF11, BF16 with another seed (--cache-none)
+{
+ "runs": {
+  "bf16": {
+   "ok": true,
+   "file": "bf16_00001_.png",
+   "seconds": 16.3,
+   "pixels_sha256": "5ce7b352e0e34e0ba3085b08a3a0bb9a6b7a66084e09ae7382353f822666bcc1",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 187.6126742892795
+  },
+  "df11": {
+   "ok": true,
+   "file": "df11_00001_.png",
+   "seconds": 16.1,
+   "pixels_sha256": "5ce7b352e0e34e0ba3085b08a3a0bb9a6b7a66084e09ae7382353f822666bcc1",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 187.6126742892795
+  },
+  "bf16_again": {
+   "ok": true,
+   "file": "bf16_again_00001_.png",
+   "seconds": 14.2,
+   "pixels_sha256": "5ce7b352e0e34e0ba3085b08a3a0bb9a6b7a66084e09ae7382353f822666bcc1",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 187.6126742892795
+  },
+  "df11_again": {
+   "ok": true,
+   "file": "df11_again_00001_.png",
+   "seconds": 16.2,
+   "pixels_sha256": "5ce7b352e0e34e0ba3085b08a3a0bb9a6b7a66084e09ae7382353f822666bcc1",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 187.6126742892795
+  },
+  "bf16_other_seed": {
+   "ok": true,
+   "file": "bf16_seed2_00001_.png",
+   "seconds": 14.1,
+   "pixels_sha256": "dfb72725572add8483966e51dacbc2097bf2fa13d4b73b142ccf4af960c33ab6",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 175.64904841670284
+  }
+ },
+ "compare": {
+  "bf16 vs df11": {
+   "pixels_differing": 0,
+   "max_abs_diff": 0,
+   "same_sha256": true
+  },
+  "bf16 vs bf16_again": {
+   "pixels_differing": 0,
+   "max_abs_diff": 0,
+   "same_sha256": true
+  },
+  "df11 vs df11_again": {
+   "pixels_differing": 0,
+   "max_abs_diff": 0,
+   "same_sha256": true
+  },
+  "bf16 vs bf16_other_seed": {
+   "pixels_differing": 589629,
+   "max_abs_diff": 255,
+   "same_sha256": false
+  }
+ },
+ "identical": true,
+ "other_seed_differs": true
+}
+[32m[INFO][0m [32mPrompt executed in 15.08 seconds[0m
+[32m[INFO][0m [32mPrompt executed in 14.59 seconds[0m
+[32m[INFO][0m [32mPrompt executed in 13.21 seconds[0m
+[32m[INFO][0m [32mPrompt executed in 14.74 seconds[0m
+[32m[INFO][0m [32mPrompt executed in 13.69 seconds[0m
+[13:07:37] ALL DONE

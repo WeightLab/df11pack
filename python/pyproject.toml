@@ -11,7 +11,7 @@ license = "MIT"
 readme = "README.md"
 
 [project.optional-dependencies]
-torch = ["torch", "safetensors"]
+torch = ["torch", "safetensors", "numpy"]
 
 [tool.maturin]
 module-name = "df11pack._df11pack"

@@ -1,0 +1,11 @@
+test_arch_dir_adds_definitions (test_binding.Binding.test_arch_dir_adds_definitions) ... ok
+test_bad_input_is_refused (test_binding.Binding.test_bad_input_is_refused) ... ok
+test_builtin_name_matches_the_command (test_binding.Binding.test_builtin_name_matches_the_command) ... ok
+test_options_are_checked (test_binding.Binding.test_options_are_checked) ... ok
+test_pattern_dict_matches_the_command (test_binding.Binding.test_pattern_dict_matches_the_command) ... ok
+test_safe_mode_verifies_every_unit (test_binding.Binding.test_safe_mode_verifies_every_unit) ... ok
+test_shared_tensors_are_refused (test_binding.Binding.test_shared_tensors_are_refused) ... ok
+test_state_dict_matches_the_command (test_binding.Binding.test_state_dict_matches_the_command) ... ok
+test_the_pattern_dict_is_used (test_binding.Binding.test_the_pattern_dict_is_used) ... ok
+Ran 9 tests in 1.924s
+OK
