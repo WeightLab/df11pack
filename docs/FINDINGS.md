@@ -1819,3 +1819,57 @@ kibibytes: 983,712 KiB is 1.01 GB (0.94 GiB). Fixed in that file.
 
 Not done: loading these files in ComfyUI on a GPU. Byte-identical files are what the
 ComfyUI-DFloat11-Extended loader already reads, so it is expected to work, not tested.
+
+---
+
+# mingyi456's multimodal releases, Krea-2, and a ComfyUI load (2026-09-29)
+
+What the 2026-09-26 replies to mingyi456 (ComfyUI-DFloat11-Extended, discussion #24)
+said would be done. Session: `phase0/results/multimodal/SESSION.md`; predictions and
+their check: `phase0/results/multimodal/PREDICTIONS.md`.
+
+**Definitions.** Four new ones from the releases' own `dfloat11_config`
+(`phase0/gen_arch_defs.py`), one file each (`diffusers-single`, `file = "model.safetensors"`,
+the release's own config.json form):
+
+| definition | releases | source names |
+|---|---|---|
+| `qwen3-vl-mingyi` | Qwen3-VL-8B-Instruct-DF11, -Thinking-DF11 | as in the release |
+| `qwen2.5-vl-mingyi` | Qwen2.5-VL-7B-Instruct-DF11 | `model.*`, `visual.*` renamed as transformers 4.52+ loads them |
+| `qwen2.5-omni-mingyi` | Qwen2.5-Omni-7B-DF11 | as in the release; 809 F32 tensors outside units kept F32 |
+| `qwen3.5-mingyi` | Qwen3.5-9B-DF11 | `mtp.*` dropped; 48 F32 tensors outside units cast to BF16 |
+
+**Byte for byte** (A40 pod, `phase0/check_comfyui_release.sh`): Qwen3-VL-8B-Instruct and
+-Thinking (794 tensors each), Qwen2.5-VL-7B (747), Qwen2.5-Omni-7B (2,403), Qwen3.5-9B
+(772, source cast) and Krea-2 (379, source cast): every model file identical, SHA-256
+included. Each release's `config.json` has Windows line endings (CRLF) and is otherwise
+identical to df11pack's (`config_json_check.txt`); the official compressor on Linux
+writes LF, as df11pack does.
+
+**Casting.** Krea-2's Comfy-Org checkpoint has 174 F32 tensors (5 inside units, 169
+outside); in the release all are BF16. `phase0/cast_bf16.py` casts every float tensor
+with torch's `.to(torch.bfloat16)`, as ComfyUI and transformers do on load; compressing
+the cast file reproduces the release exactly. The same holds for Qwen3.5-9B.
+
+**The real-checkpoint test had a gap.** It compared names, shapes and weight counts,
+not the dtype of tensors copied unchanged, so Qwen3.5's release (made from a cast
+source) passed it. It now compares them. That also found one divergence reported as a
+match since the first real-header check: in Chroma-Radiance's release the empty marker
+tensor `__x0__` (shape [0]) is F32, BF16 in the source. No weight differs, but the
+header does, so that file cannot be reproduced byte for byte. README corrected.
+
+**Synthetic fixtures.** `make_synthetic.py` expanded character classes character by
+character and failed on Qwen3.5's `[0,2-4,6-8]`; it now expands a class to the name
+characters it matches. The Qwen2.5-VL rename was narrowed to the three `model.` prefixes
+the checkpoint uses, so names already in module form are not renamed twice.
+
+**ComfyUI.** ComfyUI a7169322, ComfyUI-DFloat11-Extended 414506d, A40: df11pack's
+Lumina-Image-2.0 file (SHA-256 cf33f6d2..., the release's) loaded with
+`DFloat11ModelLoader` gave exactly the BF16 model's 768 x 768 image, same workflow and
+seed. A second BF16 run meant as a determinism control was most likely served from
+ComfyUI's cache (2.0 s against 14.3 s), so it shows nothing.
+
+**Python binding** (`python/`): the same encoder, called from Python with a built-in
+name or a `pattern_dict`; `tests/test_binding.py` checks its output against the command's,
+file by file. The state_dict path writes a temporary safetensors file; its test needs
+torch and was skipped on the machine where the binding was built.

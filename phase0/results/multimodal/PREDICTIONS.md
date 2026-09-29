@@ -21,3 +21,20 @@ C. ComfyUI with ComfyUI-DFloat11-Extended, Lumina-Image-2.0, same seed and workf
 6. The two BF16 runs give the same pixels (one setup is deterministic).
 7. df11pack's DF11 file loads with `DFloat11ModelLoader` and gives exactly the BF16
    run's pixels.
+
+## Check, 2026-09-29 (after the run; the predictions above are unchanged)
+
+Files and the course of the session: `SESSION.md`.
+
+A. Right after a fix. The fixtures were made for three definitions at once; Qwen3.5's
+   character classes broke `make_synthetic.py`, as the risk above said; after the fix
+   its fixture was made too, and df11pack matches the official output for all four
+   (the Rust synthetic test).
+B. The model files: all right. Qwen3-VL-8B-Instruct and -Thinking (794 tensors each),
+   Qwen2.5-VL-7B (747), Qwen2.5-Omni-7B (2,403), Qwen3.5-9B cast to BF16 (772) and Krea-2
+   cast to BF16 (379): every tensor and the whole file identical (SHA-256). config.json:
+   wrong as predicted ("identical"); every release's has CRLF line endings, and is
+   identical to df11pack's once they are removed (`config_json_check.txt`).
+C. 6. Not tested: the second BF16 run was most likely served from ComfyUI's cache
+   (2.0 s against 14.3 s). 7. Right: df11pack's file loads with `DFloat11ModelLoader`
+   and gives exactly the BF16 run's pixels (768 x 768, 0 differ).

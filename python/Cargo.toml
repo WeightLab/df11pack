@@ -1,0 +1,22 @@
+[package]
+name = "df11pack-py"
+version = "0.1.1"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+description = "Python binding of df11pack (built with maturin; see python/README.md)"
+
+# Its own workspace: the binding links against Python and is built by maturin, not by
+# the repository's `cargo build` / `cargo test`.
+[workspace]
+
+[lib]
+name = "_df11pack"
+crate-type = ["cdylib"]
+test = false
+doctest = false
+
+[dependencies]
+df11-codec = { path = "../crates/df11-codec" }
+pyo3 = { version = "0.25", features = ["extension-module", "abi3-py39"] }

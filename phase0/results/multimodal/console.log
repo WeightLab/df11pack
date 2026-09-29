@@ -1,0 +1,101 @@
+[11:45:37] start; df11pack 8230e5c; NVIDIA A40, 46068 MiB, 595.91.07; Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz; 96 CPUs
+info: syncing channel updates for stable-x86_64-unknown-linux-gnu
+info: latest update on 2026-09-03 for version 1.98.1 (48a229cea 2026-09-01)
+info: downloading 2 components
+[11:46:28] df11pack: df11pack 0.1.1; rustc rustc 1.98.1 (48a229cea 2026-09-01)
+[11:46:28] A: synthetic fixture qwen3-vl-mingyi
+  0%|          | 0/198656 [00:00<?, ?it/s]100%|██████████| 198656/198656 [00:00<00:00, 2276592.25it/s]
+Compression factor: 67.50%
+  qwen3-vl-mingyi         4.69M weights -> 2 files: ['config.json', 'model.safetensors']
+[11:46:33] A: synthetic fixture qwen2.5-vl-mingyi
+  0%|          | 0/202752 [00:00<?, ?it/s] 67%|██████▋   | 134884/202752 [00:00<00:00, 1348799.48it/s]100%|██████████| 202752/202752 [00:00<00:00, 1637886.02it/s]
+Compression factor: 67.52%
+  qwen2.5-vl-mingyi       4.43M weights -> 2 files: ['config.json', 'model.safetensors']
+[11:46:38] A: synthetic fixture qwen2.5-omni-mingyi
+  0%|          | 0/198656 [00:00<?, ?it/s] 71%|███████▏  | 141844/198656 [00:00<00:00, 1418383.86it/s]100%|██████████| 198656/198656 [00:00<00:00, 1653356.04it/s]
+Compression factor: 67.51%
+  qwen2.5-omni-mingyi    10.23M weights -> 2 files: ['config.json', 'model.safetensors']
+[11:46:46] A: synthetic fixture qwen3.5-mingyi
+    assert re.fullmatch(pattern, n), (pattern, n)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('model\\.language_model\\.layers\\.[1,3][0,2-4,6-8]', 'model.language_model.layers.1-')
+[11:46:48] B: qwen3-vl-8b-instruct
+794 tensors compared, 0 mismatches, 0 missing, 0 extra
+config.json: DIFFERS
+CHECK: FAILED (verify exit 0, 1 output files, 1 distinct hashes, config ok 0)
+[11:50:20] B: qwen3-vl-8b-thinking (same definition; revisions read now)
+794 tensors compared, 0 mismatches, 0 missing, 0 extra
+config.json: DIFFERS
+CHECK: FAILED (verify exit 0, 1 output files, 1 distinct hashes, config ok 0)
+[11:53:38] B: qwen2.5-vl-7b
+747 tensors compared, 0 mismatches, 0 missing, 0 extra
+config.json: DIFFERS
+CHECK: FAILED (verify exit 0, 1 output files, 1 distinct hashes, config ok 0)
+[11:56:41] B: qwen2.5-omni-7b
+2403 tensors compared, 0 mismatches, 0 missing, 0 extra
+config.json: DIFFERS
+CHECK: FAILED (verify exit 0, 1 output files, 1 distinct hashes, config ok 0)
+[12:00:42] B: qwen3.5-9b
+772 tensors compared, 0 mismatches, 0 missing, 0 extra
+config.json: DIFFERS
+CHECK: FAILED (verify exit 0, 1 output files, 1 distinct hashes, config ok 0)
+[12:04:49] B: krea2 (single file, cast to BF16)
+krea2_raw_bf16.safetensors: 430 tensors, 174 cast to BF16
+source cast to BF16 (phase0/cast_bf16.py)
+379 tensors compared, 0 mismatches, 0 missing, 0 extra
+CHECK: PASS (every tensor and the whole file identical)
+torchaudio 2.9.1+cu128 requires torch==2.9.1, but you have torch 2.14.0 which is incompatible.
+[12:11:57] C: ComfyUI a7169322, Extended 414506d
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  wrote 1 safetensors file -> /root/w/lumina_df11
+C: df11pack Lumina file sha256 cf33f6d2bac4ab788b62e3fe170169888d7495ec622f0a03e08b4f07eceb98d2
+[12:13:17] C: Lumina-Image-2.0, BF16 twice and df11pack's DF11 once
+{
+ "runs": {
+  "bf16": {
+   "ok": true,
+   "file": "bf16_00001_.png",
+   "seconds": 14.3,
+   "pixels_sha256": "5ce7b352e0e34e0ba3085b08a3a0bb9a6b7a66084e09ae7382353f822666bcc1",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 187.6126742892795
+  },
+  "bf16_again": {
+   "ok": true,
+   "file": "bf16_again_00001_.png",
+   "seconds": 2.0,
+   "pixels_sha256": "5ce7b352e0e34e0ba3085b08a3a0bb9a6b7a66084e09ae7382353f822666bcc1",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 187.6126742892795
+  },
+  "df11pack_df11": {
+   "ok": true,
+   "file": "df11_00001_.png",
+   "seconds": 10.0,
+   "pixels_sha256": "5ce7b352e0e34e0ba3085b08a3a0bb9a6b7a66084e09ae7382353f822666bcc1",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 187.6126742892795
+  }
+ },
+ "bf16_vs_bf16_again_max_abs_diff": 0,
+ "bf16_vs_df11_max_abs_diff": 0,
+ "bf16_vs_df11_pixels_differing": 0,
+ "identical": true,
+ "check_one_changed_pixel_found": true
+}
+[12:13:45] ALL DONE
+Terminated

@@ -67,6 +67,8 @@ N=$(ls $WD/out/*.safetensors 2>/dev/null | wc -l)
 CFG_OK=1
 if [ -f "$RELCFG" ]; then
     if cmp -s "$RELCFG" $WD/out/config.json; then echo "config.json: identical" >> $R
+    elif cmp -s <(tr -d '\r' < "$RELCFG") $WD/out/config.json; then
+        echo "config.json: identical except line endings (the release's has CRLF)" >> $R
     else echo "config.json: DIFFERS" >> $R; CFG_OK=0; fi
 fi
 if [ $VRC -eq 0 ] && [ $N -eq 1 ] && [ $H -eq 1 ] && [ $CFG_OK -eq 1 ]; then

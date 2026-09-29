@@ -157,6 +157,15 @@ impl ArchDef {
         Ok(def)
     }
 
+    /// The same definition as JSON (field names as in the TOML: `unit` is the list of
+    /// `{pattern, attrs}`), with the same checks. For callers that build a definition
+    /// from a `pattern_dict` at run time, such as the Python binding.
+    pub fn from_json(s: &str) -> Result<Self, ArchError> {
+        let def: ArchDef = serde_json::from_str(s).map_err(|e| ArchError::Parse(e.to_string()))?;
+        def.validate()?;
+        Ok(def)
+    }
+
     fn validate(&self) -> Result<(), ArchError> {
         if self.name.trim().is_empty() {
             return Err(ArchError::Empty("name"));

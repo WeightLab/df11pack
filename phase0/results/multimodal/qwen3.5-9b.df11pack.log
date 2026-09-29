@@ -1,0 +1,4 @@
+compressed 62 unit(s) from 4 shard(s)
+  17947.8 MiB -> 12169.6 MiB  (0.678)
+  reads: device type unknown; defaulting to concurrent
+  wrote 1 safetensors file + config.json -> <workdir>/out

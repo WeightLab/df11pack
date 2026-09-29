@@ -1,0 +1,14 @@
+# 2026-09-29T11:46:48Z df11pack df11pack 0.1.1 (), arch qwen3-vl-mingyi
+# source  Qwen/Qwen3-VL-8B-Instruct@0c351dd01ed87e9c1b53cbc748cba10e6187ff3b *
+# release mingyi456/Qwen3-VL-8B-Instruct-DF11@760d1fb49c31c0936ce0deeccaff0fcb90791dc4 model.safetensors
+# machine: Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz, 503 GB RAM, Linux 6.8.0-134-generic
+# command: df11pack compress <source> --arch qwen3-vl-mingyi --ram 16G
+df11pack exit 0 after 104 s (log: qwen3-vl-8b-instruct.df11pack.log)
+## per tensor: release (left) against df11pack output (right)
+794 tensors compared, 0 mismatches, 0 missing, 0 extra
+RESULT: PASS
+## files (SHA-256)
+caae50c7bb3d53cab1eb3e61b99b0b154ee6b8c6b51c13f8c5a2d9ab4daf3715  rel/model.safetensors
+caae50c7bb3d53cab1eb3e61b99b0b154ee6b8c6b51c13f8c5a2d9ab4daf3715  out/model.safetensors
+config.json: DIFFERS
+CHECK: FAILED (verify exit 0, 1 output files, 1 distinct hashes, config ok 0)

@@ -81,7 +81,7 @@ df11pack verify out/ --source model/ --arch qwen3-8b --level full
 
 ## Models
 
-35 definitions ship built in (`df11pack architectures`):
+39 definitions ship built in (`df11pack architectures`):
 
 - **every official DFloat11 release** with a `dfloat11_config` — 40 of the 45 in the
   DFloat11 Hugging Face organisation: Qwen3, Qwen2.5, Llama, Mistral, Phi-4, Gemma-3,
@@ -89,7 +89,17 @@ df11pack verify out/ --source model/ --arch qwen3-8b --level full
   HiDream, Qwen-Image, Wan 2.1/2.2, SD3.5, OmniGen2, BAGEL;
 - **every model in ComfyUI-DFloat11-Extended** (ComfyUI files): Flux, Flux.2,
   Chroma, Chroma-Radiance, Qwen-Image 2.1, Z-Image, Lumina 2, Cosmos-Predict2,
-  Anima, ERNIE-Image, LongCat, Ovis, Krea-2, Lens, SDXL, ACE-Step 1.5.
+  Anima, ERNIE-Image, LongCat, Ovis, Krea-2, Lens, SDXL, ACE-Step 1.5;
+- **mingyi456's multimodal releases** (transformers, one file): Qwen3-VL-8B,
+  Qwen2.5-VL-7B, Qwen2.5-Omni-7B, Qwen3.5-9B.
+
+Some releases were made from a checkpoint cast to BF16 (mingyi456's Krea-2 and Qwen3.5;
+the official HiDream, OmniGen2 and Wan 2.1). df11pack compresses BF16 only; cast the
+source first, the way ComfyUI and transformers load it: `python phase0/cast_bf16.py SRC OUT_DIR`
+(torch). That reproduced the Krea-2 and Qwen3.5 releases byte for byte.
+
+From Python: [python/README.md](python/README.md) (a built-in name or a `pattern_dict`
+at call time; tensors in memory are written to a temporary file first). Not on PyPI.
 
 A new model is a small TOML file; pass its path to `--arch`, or put it in a folder
 named by `DF11PACK_ARCH_DIR` (the file name without `.toml` is then the name
@@ -99,20 +109,27 @@ named by `DF11PACK_ARCH_DIR` (the file name without `.toml` is then the name
 
 - Byte-identity with the official compressor is tested per architecture, on small
   models run through the official tool, and on real Qwen3 models (0.6B, 8B).
-- 28 of the 35 definitions were checked against the **tensor names of real
-  checkpoints and real published DF11 files**; 23 of 28 match exactly, and the
-  other 5 have sources in F32/F16, which df11pack refuses (convert to BF16 first).
+- 32 of the 39 definitions were checked against the **tensor names, shapes and
+  dtypes of real checkpoints and real published DF11 files**; 25 of 32 match exactly.
+  6 releases were made from a source cast to BF16 (above). In Chroma-Radiance's release
+  the empty `__x0__` marker tensor is F32 (BF16 in the source), so its file cannot be
+  reproduced byte for byte; no weight differs. (Corrected 2026-09-29: this said 23 of
+  28 exact, counting Chroma-Radiance; the check did not compare the dtypes of
+  uncompressed tensors then.)
   The Llama definition was checked through Mistral-Nemo, which shares it. Not
   checked: Gemma-3, SD3.5 and FLUX.1-dev/Kontext diffusers (gated repositories),
   and the ComfyUI `flux`, `flux2-alt` and `zimage-pixel-space` definitions.
-- Two of mingyi456's published ComfyUI releases were rebuilt from their sources and
-  compared (2026-09-28, `phase0/check_comfyui_release.sh`): Lumina-Image-2.0 (402
-  tensors) and Chroma1-HD (777 tensors) are byte-identical, file SHA-256 included
-  (`phase0/results/comfyui/`). The other ComfyUI definitions were checked by tensor
-  names only, except the three not checked above.
-- Not yet done: loading df11pack's output in ComfyUI on a GPU for the image models.
-  For Lumina-Image-2.0 and Chroma1-HD the output is byte-identical to releases that
-  loader already reads, so it is expected to work (not tested); reports welcome.
+- Eight of mingyi456's releases were rebuilt from their sources and compared, file
+  SHA-256 included (2026-09-28/29, `phase0/check_comfyui_release.sh`): Lumina-Image-2.0,
+  Chroma1-HD, Krea-2 (source cast to BF16) in the ComfyUI layout
+  (`phase0/results/comfyui/`); Qwen3-VL-8B-Instruct and -Thinking, Qwen2.5-VL-7B,
+  Qwen2.5-Omni-7B and Qwen3.5-9B (cast) in one file (`phase0/results/multimodal/`).
+  Every model file is byte-identical. Their `config.json` differs only in line endings
+  (the releases' have CRLF). The other definitions were checked by names only.
+- Loaded in ComfyUI on a GPU (A40, 2026-09-29): df11pack's Lumina-Image-2.0 file with
+  ComfyUI-DFloat11-Extended's `DFloat11ModelLoader` gives exactly the BF16 model's
+  image, pixel for pixel (`phase0/results/multimodal/comfyui_load_test_lumina2.json`).
+  The other image models were not loaded; reports welcome.
 
 Beyond the official format, all opt-in and clearly marked:
 

@@ -109,6 +109,9 @@ def seed_for(name):
     return zlib.crc32(name.encode())
 
 
+NAME_CHARS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_"
+
+
 def instances(pattern):
     """Concrete module names a pattern fullmatches: digit runs as 0 and 1, and
     every member of a character class. A group such as SD3.5's
@@ -126,7 +129,11 @@ def instances(pattern):
         if t.startswith("\\d"):
             choices.append(["0", "1"])
         elif t.startswith("["):
-            choices.append(list(t[1:-1]))
+            # The name characters the class accepts (Qwen3.5: `[0,2-4,6-8]` is a range
+            # set with a literal comma; a comma is not used in module names).
+            choices.append([c for c in NAME_CHARS if re.fullmatch(t, c)])
+        elif t == "?":                         # the previous token is optional
+            choices[-1] = [""] + choices[-1]
         elif t.startswith("\\"):
             choices.append([t[1]])
         else:

@@ -14,8 +14,8 @@ file = "model.safetensors"
 [keys]
 
 [[keys.rename]]
-pattern = '^model\.'
-replacement = "model.language_model."
+pattern = '^model\.(embed_tokens|layers|norm)\.'
+replacement = "model.language_model.${1}."
 
 [[keys.rename]]
 pattern = '^visual\.'

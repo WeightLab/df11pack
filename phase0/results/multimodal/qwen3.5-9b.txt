@@ -1,0 +1,19 @@
+# 2026-09-29T12:00:42Z df11pack df11pack 0.1.1 (), arch qwen3.5-mingyi
+# source  Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a *
+# release mingyi456/Qwen3.5-9B-DF11@52867cabac7d9251b169843224c8c98f7f04a485 model.safetensors
+# machine: Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz, 503 GB RAM, Linux 6.8.0-134-generic
+# command: df11pack compress <source> --arch qwen3.5-mingyi --ram 16G
+model.safetensors-00001-of-00004.safetensors: 14 tensors, 0 cast to BF16
+model.safetensors-00002-of-00004.safetensors: 53 tensors, 0 cast to BF16
+model.safetensors-00003-of-00004.safetensors: 63 tensors, 0 cast to BF16
+model.safetensors-00004-of-00004.safetensors: 645 tensors, 48 cast to BF16
+source cast to BF16 (phase0/cast_bf16.py)
+df11pack exit 0 after 124 s (log: qwen3.5-9b.df11pack.log)
+## per tensor: release (left) against df11pack output (right)
+772 tensors compared, 0 mismatches, 0 missing, 0 extra
+RESULT: PASS
+## files (SHA-256)
+496db955a9e8b264b92bf795e7b7c04bb2d9474dbb339dbdfa7b28bb2bbe7dae  rel/model.safetensors
+496db955a9e8b264b92bf795e7b7c04bb2d9474dbb339dbdfa7b28bb2bbe7dae  out/model.safetensors
+config.json: DIFFERS
+CHECK: FAILED (verify exit 0, 1 output files, 1 distinct hashes, config ok 0)

@@ -1,0 +1,45 @@
+{
+ "runs": {
+  "bf16": {
+   "ok": true,
+   "file": "bf16_00001_.png",
+   "seconds": 14.3,
+   "pixels_sha256": "5ce7b352e0e34e0ba3085b08a3a0bb9a6b7a66084e09ae7382353f822666bcc1",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 187.6126742892795
+  },
+  "bf16_again": {
+   "ok": true,
+   "file": "bf16_again_00001_.png",
+   "seconds": 2.0,
+   "pixels_sha256": "5ce7b352e0e34e0ba3085b08a3a0bb9a6b7a66084e09ae7382353f822666bcc1",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 187.6126742892795
+  },
+  "df11pack_df11": {
+   "ok": true,
+   "file": "df11_00001_.png",
+   "seconds": 10.0,
+   "pixels_sha256": "5ce7b352e0e34e0ba3085b08a3a0bb9a6b7a66084e09ae7382353f822666bcc1",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 187.6126742892795
+  }
+ },
+ "bf16_vs_bf16_again_max_abs_diff": 0,
+ "bf16_vs_df11_max_abs_diff": 0,
+ "bf16_vs_df11_pixels_differing": 0,
+ "identical": true,
+ "check_one_changed_pixel_found": true
+}

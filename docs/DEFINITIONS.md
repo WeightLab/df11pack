@@ -20,6 +20,7 @@ strip_prefix = ["net."]              # removed where present
 drop = ['^accum_']                   # regexes; matching tensors are left out
 
 [[keys.rename]]                      # every rule, in order; each replaces its first match
+                                     # (Rust regex: a group is ${1} in the replacement)
 pattern = '\.scale$'
 replacement = ".weight"
 

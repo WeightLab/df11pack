@@ -6,11 +6,29 @@ versions may change the command line.
 
 ## [Unreleased]
 
+### Added
+
+- Definitions for four of mingyi456's multimodal releases: `qwen3-vl-mingyi`,
+  `qwen2.5-vl-mingyi`, `qwen2.5-omni-mingyi`, `qwen3.5-mingyi`; each reproduces its
+  release's model file byte for byte (Qwen3.5 from a source cast to BF16).
+- A Python binding (`python/`, built with maturin; not on PyPI): `df11pack.compress`
+  with a built-in name or a `pattern_dict` given at call time, and
+  `compress_state_dict` for tensors in memory. Same output as the command.
+- `ArchDef::from_json`: a definition as JSON, with the checks a TOML one gets.
+- `phase0/cast_bf16.py`: cast a checkpoint to BF16 before compressing it.
+
 ### Changed
+
+- The real-checkpoint test compares the dtype of every tensor copied unchanged. It
+  found that Chroma-Radiance's release stores the empty `__x0__` marker as F32, so
+  that file cannot be reproduced exactly (README corrected: 25 of 32 exact, not 23
+  of 28).
 
 - `phase0/check_comfyui_release.sh` (research script, not the tool): runs without GNU
   time, stops on a failed compress, ends with `CHECK: PASS`/`FAILED` and a matching exit
-  status, and strips the binary's directory from its logs.
+  status, and strips the binary's directory from its logs. It also takes transformers
+  sources (`'*'`), casts to BF16 first with `CAST=1`, and compares the release's
+  `config.json` (reporting a difference in line endings only as such).
 
 ## [0.1.1] - 2026-09-26
 

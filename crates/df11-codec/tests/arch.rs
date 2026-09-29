@@ -219,3 +219,29 @@ fn layout_names_round_trip() {
         assert_eq!(ArchDef::from_toml(&toml).unwrap().layout, l);
     }
 }
+
+#[test]
+fn json_definitions_read_as_their_toml() {
+    // The same fields as JSON give the same definition, for every shipped one.
+    for (name, src) in architecture_defs() {
+        let t: toml::Value = toml::from_str(&src).unwrap();
+        let json = serde_json::to_string(&t).unwrap();
+        let a = ArchDef::from_toml(&src).unwrap();
+        let b = ArchDef::from_json(&json).unwrap_or_else(|e| panic!("{name}: {e}"));
+        assert_eq!(format!("{a:?}"), format!("{b:?}"), "{name}");
+    }
+    // And the same checks: no units, a key rule that is not a valid regex (unit
+    // patterns are checked by discovery, for both forms).
+    let base = r#"{"name": "x", "layout": "transformers", "format_version": "0.5.0",
+        "threads_per_block": [512], "bytes_per_thread": 8, "source": "test""#;
+    assert!(matches!(
+        ArchDef::from_json(&format!("{base}}}")),
+        Err(ArchError::NoUnits)
+    ));
+    let bad = format!(
+        r#"{base}, "unit": [{{"pattern": "a", "attrs": []}}], "keys": {{"drop": ["a("]}}}}"#
+    );
+    assert!(ArchDef::from_json(&bad).is_err());
+    let good = format!(r#"{base}, "unit": [{{"pattern": "a", "attrs": []}}]}}"#);
+    assert!(ArchDef::from_json(&good).is_ok());
+}

@@ -37,7 +37,9 @@ COSMOS = {"strip_prefix": ["net."],
                    r"^pos_embedder\.(seq|dim_spatial_range|dim_temporal_range)$"]}
 # transformers' load-time renaming (4.52+): Qwen2.5-VL checkpoints name the language
 # model `model.*` and the vision tower `visual.*`; the release has the module names.
-QWEN25_VL = {"rename": [(r"^model\.", "model.language_model."), (r"^visual\.", "model.visual.")],
+# Named per prefix, so names that already have the module form are left alone.
+QWEN25_VL = {"rename": [(r"^model\.(embed_tokens|layers|norm)\.", "model.language_model.${1}."),
+                        (r"^visual\.", "model.visual.")],
              "comment": "# transformers' key conversion (4.52+), as in the real release."}
 KEYS = {
     "qwen2.5-vl-mingyi": QWEN25_VL,

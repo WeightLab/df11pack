@@ -1,0 +1,15 @@
+# 2026-09-29T12:04:49Z df11pack df11pack 0.1.1 (), arch krea2-comfyui
+# source  Comfy-Org/Krea-2@eb1eddd3983a54678545a9b2c178c5853b30f7be diffusion_models/krea2_raw_bf16.safetensors
+# release mingyi456/Krea-2-Raw-DF11-ComfyUI@8320616b25ac9340a830a7fb21f1b0237e160e66 krea2_raw_bf16-DF11.safetensors
+# machine: Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz, 503 GB RAM, Linux 6.8.0-134-generic
+# command: df11pack compress <source> --arch krea2-comfyui --ram 16G
+krea2_raw_bf16.safetensors: 430 tensors, 174 cast to BF16
+source cast to BF16 (phase0/cast_bf16.py)
+df11pack exit 0 after 146 s (log: krea2.df11pack.log)
+## per tensor: release (left) against df11pack output (right)
+379 tensors compared, 0 mismatches, 0 missing, 0 extra
+RESULT: PASS
+## files (SHA-256)
+f62cf31921ad0377f9d6e5bd2e3191a1ac9950d92f487b26fa7c052f503d9b97  rel/krea2_raw_bf16-DF11.safetensors
+f62cf31921ad0377f9d6e5bd2e3191a1ac9950d92f487b26fa7c052f503d9b97  out/model.safetensors
+CHECK: PASS (every tensor and the whole file identical)
