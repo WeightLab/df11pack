@@ -9,8 +9,7 @@ fn main() {
     println!("cargo:rerun-if-changed={}", dir.display());
     let mut entries: Vec<_> = std::fs::read_dir(&dir)
         .expect("data/architectures")
-        .filter_map(|e| e.ok())
-        .map(|e| e.path())
+        .map(|e| e.expect("reading data/architectures").path())
         .filter(|p| p.extension().is_some_and(|x| x == "toml"))
         .collect();
     entries.sort();

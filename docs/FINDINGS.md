@@ -1665,7 +1665,7 @@ and its tensor count against `split_positions`; and every uncompressed tensor in
 the same file. It does not check attribute *order* (the drift test against the
 official pattern_dicts does), and it cannot check values.
 
-*(Superseded 2026-09-29: the real-header check now also compares the dtype of tensors copied unchanged, and covers 39 definitions; see "mingyi456's multimodal releases, Krea-2, and a ComfyUI load" below: 25 of 32 exact.)*
+*(Superseded 2026-09-29: the real-header check now also compares the dtype of tensors copied unchanged, and covers 32 of the 39 definitions; see "mingyi456's multimodal releases, Krea-2, and a ComfyUI load" below: 25 of 32 exact.)*
 
 Not covered: 7 of the 35 definitions. Four have gated sources that need a Hugging
 Face token: `gemma-3`, `sd35-large-diffusers`, `flux-dev-diffusers` and
@@ -1681,7 +1681,7 @@ bagel-7b-mot, chroma-diffusers, qwen-image-diffusers-single, acestep15, ernie-im
 lens, longcat-image, lumina2, qwen-image21, sdxl, zimage (ComfyUI).
 
 **1. The source is not BF16 (5).** HiDream-I1 is F16; OmniGen2 (both parts) and
-Wan2.1 are F32; Krea-2 has five F32 tensors. The releases were converted to BF16
+Wan2.1 are F32; Krea-2 has five F32 tensors in units (174 in all; 2026-09-29 below). The releases were converted to BF16
 first. Apart from dtype, all five fit exactly. **This exposed a real bug:**
 df11pack never checked dtype. An F32 source would have had each 4-byte float
 encoded as two "BF16" values — a well-formed DF11 file of wrong weights — and safe
@@ -1693,7 +1693,9 @@ mutation.
 **2. ComfyUI renames RMSNorm `.scale` to `.weight` (5).** Flux-schnell, Chroma,
 Chroma-Radiance, FLUX.2-klein, Ovis: every source tensor ending `.scale` appears in
 the Extended release as `.weight`, and nothing else differs. The releases are
-ComfyUI's in-memory `state_dict`, after its load-time key conversion.
+ComfyUI's in-memory `state_dict`, after its load-time key conversion. *(Corrected
+2026-09-29: for Chroma-Radiance something else does differ: the empty `__x0__` marker
+is F32 in the release, BF16 in the source; this check did not compare dtypes then.)*
 
 **3. ComfyUI strips the Cosmos `net.` prefix (2).** Cosmos-Predict2 and Anima
 checkpoints key everything under `net.`; the releases do not. Cosmos also drops four
@@ -1714,7 +1716,7 @@ source does not have, which the design so far has never done.
 
 ## Decided and done: 23 of 28 now fit exactly
 
-*(Superseded 2026-09-29: the real-header check now also compares the dtype of tensors copied unchanged, and covers 39 definitions; see "mingyi456's multimodal releases, Krea-2, and a ComfyUI load" below: 25 of 32 exact.)*
+*(Superseded 2026-09-29: the real-header check now also compares the dtype of tensors copied unchanged, and covers 32 of the 39 definitions; see "mingyi456's multimodal releases, Krea-2, and a ComfyUI load" below: 25 of 32 exact.)*
 
 The user chose all three recommendations:
 
@@ -1822,8 +1824,8 @@ records predate that line.
 **Correction:** `lumina2.txt` (27f9e85) gave the peak RSS as "0.98 GB". GNU time reports
 kibibytes: 983,712 KiB is 1.01 GB (0.94 GiB). Fixed in that file.
 
-Not done: loading these files in ComfyUI on a GPU. Byte-identical files are what the
-ComfyUI-DFloat11-Extended loader already reads, so it is expected to work, not tested.
+~~Not done: loading these files in ComfyUI on a GPU.~~ Done 2026-09-29 for
+Lumina-Image-2.0 (below); the other image models were not loaded.
 
 ---
 
@@ -1834,8 +1836,7 @@ said would be done. Session: `phase0/results/multimodal/SESSION.md`; predictions
 their check: `phase0/results/multimodal/PREDICTIONS.md`.
 
 **Definitions.** Four new ones from the releases' own `dfloat11_config`
-(`phase0/gen_arch_defs.py`), one file each (`diffusers-single`, `file = "model.safetensors"`,
-the release's own config.json form):
+(`phase0/gen_arch_defs.py`), one file each (`diffusers-single`, `file = "model.safetensors"`):
 
 | definition | releases | source names |
 |---|---|---|
@@ -1847,23 +1848,35 @@ the release's own config.json form):
 **Byte for byte** (A40 pod, `phase0/check_comfyui_release.sh`): Qwen3-VL-8B-Instruct and
 -Thinking (794 tensors each), Qwen2.5-VL-7B (747), Qwen2.5-Omni-7B (2,403), Qwen3.5-9B
 (772, source cast) and Krea-2 (379, source cast): every model file identical, SHA-256
-included. Each release's `config.json` has Windows line endings (CRLF) and is otherwise
-identical to df11pack's (`config_json_check.txt`, made by
-`phase0/check_release_configs.sh`); the official compressor on Linux writes LF, as
-df11pack does (the official synthetic outputs, `phase0/out/official/synthetic-*/config.json`,
-have no CR).
+included. Their `config.json` was not identical, and the first explanation given here
+(line endings only) was wrong, found by a later review: it had been checked against
+df11pack's output for the synthetic stand-in, which has no source config. With the real
+source's config, df11pack also wrote the source's `model_type`
+(`config_json_check_before_fix.txt`); the official compressor writing one file writes
+`{"dfloat11_config": ...}` only (dfloat11 0.5.0, `compress_model`), and so do these
+releases. Fixed: the single-file layout no longer copies `model_type`
+(`tests/native.rs`, a test that fails on the old code). Now each release's `config.json`
+equals df11pack's except that the release's has Windows line endings (CRLF)
+(`config_json_check.txt`, from `phase0/check_release_configs.sh`, real source configs).
+The official compressor on Linux writes LF, as df11pack does (`official_config_lf.txt`:
+0 CR in its 38 synthetic outputs). The same check shows a difference df11pack cannot
+remove: the official DFloat11/Qwen-Image-DF11 carries `"model_type": "qwen2_5_vl"`,
+which its source config does not have.
 
 **Casting.** Krea-2's Comfy-Org checkpoint has 174 F32 tensors (5 inside units, 169
-outside); in the release all are BF16. `phase0/cast_bf16.py` casts every float tensor
-with torch's `.to(torch.bfloat16)`, as ComfyUI and transformers do on load; compressing
-the cast file reproduces the release exactly. The same holds for Qwen3.5-9B.
+outside); in the release all are BF16. `phase0/cast_bf16.py` casts every F32/F16/F64
+tensor with torch's `.to(torch.bfloat16)`; compressing the cast file reproduces the
+release exactly. The same holds for Qwen3.5-9B. Our explanation, not checked: ComfyUI and
+transformers cast when they load a model in BF16. Not every release was cast:
+Qwen2.5-Omni's keeps its 809 F32 tensors.
 
 **The real-checkpoint test had a gap.** It compared names, shapes and weight counts,
 not the dtype of tensors copied unchanged, so Qwen3.5's release (made from a cast
 source) passed it. It now compares them. That also found one divergence reported as a
 match since the first real-header check: in Chroma-Radiance's release the empty marker
-tensor `__x0__` (shape [0]) is F32, BF16 in the source. No weight differs, but the
-header does, so that file cannot be reproduced byte for byte. README corrected; the
+tensor `__x0__` (shape [0]) is F32, BF16 in the source, so that file cannot be
+reproduced byte for byte. Every other tensor's name, shape and dtype match; their values
+were not compared (headers only). README corrected; the
 2026-09-28 sections above that say "23 of 28" carry a note.
 
 **Synthetic fixtures.** `make_synthetic.py` expanded character classes character by
@@ -1889,6 +1902,8 @@ against DF11 give the same pixels; another seed gives a different image (589,629
 **Python binding** (`python/`): the same encoder, called from Python with a built-in
 name or a `pattern_dict`; `tests/test_binding.py` checks its output against the command's,
 file by file, on a small synthetic Qwen3 model. The state_dict path writes a temporary
-safetensors file; its tests ran on the follow-up pod (torch 2.9.1): they first failed
-because safetensors needs numpy to write torch tensors (now declared), then all 9 tests
-passed (`followup/binding_tests_with_numpy.txt`).
+safetensors file; its tests ran on the follow-up pod (torch 2.9.1, df11pack 2b5cfca):
+they first failed because safetensors needs numpy to write torch tensors (now declared),
+then all 9 tests passed (`followup/binding_tests_with_numpy.txt`, transcribed from the
+terminal). The binding's argument checks were narrowed after that (a later review); the
+torch tests of the final version: see the next session.

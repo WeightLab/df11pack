@@ -4,9 +4,10 @@
 use df11_codec::arch::ArchDef;
 use df11_codec::huffman::LutMode;
 use df11_codec::io_sched::IoMode;
+use df11_codec::safetensors::StError;
 use df11_codec::source::ModelSource;
-use df11_codec::write::{write_directory, WriteOptions};
-use pyo3::exceptions::PyValueError;
+use df11_codec::write::{write_directory, WriteError, WriteOptions};
+use pyo3::exceptions::{PyOSError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 use std::path::Path;
@@ -46,21 +47,29 @@ fn compress<'py>(
         ArchDef::from_toml(&definition)
     }
     .map_err(|e| PyValueError::new_err(format!("definition: {e}")))?;
-    let report = py
-        .allow_threads(|| {
-            let model = ModelSource::open(&source).map_err(|e| format!("{source}: {e}"))?;
-            let opts = WriteOptions {
-                lut_mode: LutMode::Compat,
-                ram_budget: ram_bytes,
-                workers,
-                io: IoMode::Auto,
-                verify: safe,
-                hashes: false,
-                idx8_block: None,
-            };
-            write_directory(&model, &def, Path::new(&out), &opts).map_err(|e| e.to_string())
+    // I/O failures (missing file, permission, disk full) raise OSError; everything
+    // else (bad input or definition, a unit that fails to encode or verify) ValueError.
+    let report = py.allow_threads(|| {
+        let model = ModelSource::open(&source).map_err(|e| match e {
+            StError::Io(io) => PyErr::new::<PyOSError, _>(format!("{source}: {io}")),
+            other => PyValueError::new_err(format!("{source}: {other}")),
+        })?;
+        let opts = WriteOptions {
+            lut_mode: LutMode::Compat,
+            ram_budget: ram_bytes,
+            workers,
+            io: IoMode::Auto,
+            verify: safe,
+            hashes: false,
+            idx8_block: None,
+        };
+        write_directory(&model, &def, Path::new(&out), &opts).map_err(|e| match e {
+            WriteError::Io(io) | WriteError::St(StError::Io(io)) => {
+                PyErr::new::<PyOSError, _>(io.to_string())
+            }
+            other => PyValueError::new_err(other.to_string()),
         })
-        .map_err(PyValueError::new_err)?;
+    })?;
     let d = PyDict::new(py);
     d.set_item("units", report.units)?;
     d.set_item("source_bytes", report.source_bytes)?;

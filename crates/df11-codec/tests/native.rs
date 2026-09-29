@@ -188,3 +188,63 @@ fn native_output_is_identical_across_worker_counts() {
     let _ = std::fs::remove_dir_all(&a);
     let _ = std::fs::remove_dir_all(&b);
 }
+
+/// The single-file layout writes the config the official compressor writes with
+/// `save_single_file=True` (dfloat11 0.5.0, `compress_model`): `{"dfloat11_config": ...}`
+/// only, whatever the source's config holds. mingyi456's single-file transformers
+/// releases carry exactly that; copying the source's `model_type` made df11pack's differ.
+#[test]
+fn single_file_config_is_dfloat11_config_only() {
+    let Some(fx) = skip_if_missing("single_file_config_is_dfloat11_config_only") else {
+        return;
+    };
+    let Some(set) = fx.set("tier0-qwen3-trunc-layers-only") else {
+        return;
+    };
+    let src_cfg: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(set.source_dir.join("config.json")).unwrap())
+            .unwrap();
+    assert!(
+        src_cfg.get("model_type").is_some(),
+        "the source must have a model_type, or this test shows nothing"
+    );
+    let def = ArchDef::from_toml(&NATIVE_QWEN.replace("comfyui-native", "diffusers-single"))
+        .expect("parses");
+    let src = ModelSource::open(&set.source_dir).expect("source");
+    let out = outdir("single_cfg");
+    write_directory(&src, &def, &out, &WriteOptions::default()).expect("writes");
+    let cfg: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(out.join("config.json")).unwrap()).unwrap();
+    let keys: Vec<&String> = cfg.as_object().unwrap().keys().collect();
+    assert_eq!(keys, vec!["dfloat11_config"]);
+    let _ = std::fs::remove_dir_all(&out);
+}
+
+/// A config.json that is present but not JSON is an error, not "no config": the tie
+/// check reads it.
+#[test]
+fn a_malformed_source_config_is_an_error() {
+    let Some(fx) = skip_if_missing("a_malformed_source_config_is_an_error") else {
+        return;
+    };
+    let Some(set) = fx.set("tier0-qwen3-trunc-layers-only") else {
+        return;
+    };
+    let dir = outdir("bad_cfg_src");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::copy(
+        set.source_dir.join("model.safetensors"),
+        dir.join("model.safetensors"),
+    )
+    .unwrap();
+    std::fs::write(dir.join("config.json"), b"{not json").unwrap();
+    let def = ArchDef::from_toml(&NATIVE_QWEN.replace("comfyui-native", "diffusers-single"))
+        .expect("parses");
+    let src = ModelSource::open(&dir).expect("source");
+    let out = outdir("bad_cfg_out");
+    let err = write_directory(&src, &def, &out, &WriteOptions::default())
+        .expect_err("a malformed config must stop the write");
+    assert!(err.to_string().contains("config.json"), "{err}");
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&out);
+}

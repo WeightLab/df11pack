@@ -229,7 +229,7 @@ def check_unit(path, data_start, unit_name, tensors, failures):
         jump_mask = table_rows >= JUMP_THRESHOLD
         if jump_mask.any():
             rows, cols = np.nonzero(jump_mask)
-            for r, c in zip(rows.tolist(), cols.tolist()):
+            for r, c in zip(rows.tolist(), cols.tolist(), strict=True):
                 v = int(table_rows[r, c])
                 target = 256 - v
                 if not (0 <= target < n_prefixes):

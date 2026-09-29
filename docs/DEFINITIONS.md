@@ -38,6 +38,9 @@ attrs = []                           # empty: the module itself is one tensor
 
 Rules df11pack enforces, each with an error that says what to fix:
 
+- Only the fields above; a misspelt one (`units`, `attr`) is refused.
+- A rename replacement uses Rust's group syntax, `${1}`; Python's `\1` or `\g<1>`
+  is refused.
 - Patterns match with Python's `re.fullmatch` semantics. A possessive quantifier is
   accepted only as a trailing `\d++`.
 - Every attribute of a matched unit must exist, and every tensor to compress must
@@ -50,7 +53,8 @@ Rules df11pack enforces, each with an error that says what to fix:
   unit is compressed from the embedding, as the official tool does.
 - Layouts: `transformers` and `diffusers` write one shard per unit plus a remainder
   file and `config.json`. `diffusers-single` writes one
-  `diffusion_pytorch_model.safetensors` plus `config.json`. `comfyui-native` writes one
+  `diffusion_pytorch_model.safetensors` (or `file`) plus a `config.json` holding only
+  `dfloat11_config`, as the official compressor does when it writes one file. `comfyui-native` writes one
   `model.safetensors`, strips the `model.diffusion_model.` checkpoint prefix, and
   writes no config.
 

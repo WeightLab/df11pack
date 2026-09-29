@@ -1,6 +1,8 @@
-# 2026-09-29 df11pack 662cf42; phase0/check_release_configs.sh
-Qwen3-VL-8B-Instruct-DF11@760d1fb49c: identical except CRLF line endings in the release
-Qwen3-VL-8B-Thinking-DF11@440fc38f72: identical except CRLF line endings in the release
-Qwen2.5-VL-7B-Instruct-DF11@951fc7b2be: identical except CRLF line endings in the release
-Qwen2.5-Omni-7B-DF11@93a7bfb213: identical except CRLF line endings in the release
-Qwen3.5-9B-DF11@52867cabac: identical except CRLF line endings in the release
+# 2026-09-29 df11pack 87abf01; phase0/check_release_configs.sh + the single-file config fix (write.rs)
+mingyi456/Qwen3-VL-8B-Instruct-DF11@760d1fb49c (source Qwen/Qwen3-VL-8B-Instruct@0c351dd01e, model_type qwen3_vl): identical except CRLF line endings in the release
+mingyi456/Qwen3-VL-8B-Thinking-DF11@440fc38f72 (source Qwen/Qwen3-VL-8B-Thinking@92f3c4b4fe, model_type qwen3_vl): identical except CRLF line endings in the release
+mingyi456/Qwen2.5-VL-7B-Instruct-DF11@951fc7b2be (source Qwen/Qwen2.5-VL-7B-Instruct@cc59489813, model_type qwen2_5_vl): identical except CRLF line endings in the release
+mingyi456/Qwen2.5-Omni-7B-DF11@93a7bfb213 (source Qwen/Qwen2.5-Omni-7B@ae9e169054, model_type qwen2_5_omni): identical except CRLF line endings in the release
+mingyi456/Qwen3.5-9B-DF11@52867cabac (source Qwen/Qwen3.5-9B@c202236235, model_type qwen3_5): identical except CRLF line endings in the release
+mingyi456/Chroma1-Base-DF11@d240f5525f (source lodestones/Chroma1-Base@50ebe125b6, model_type None): identical except CRLF line endings in the release
+DFloat11/Qwen-Image-DF11@e78d713015 (source Qwen/Qwen-Image@75e0b4be04, model_type None): DIFFERS: release keys ['dfloat11_config', 'model_type'], ours ['dfloat11_config']

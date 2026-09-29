@@ -149,7 +149,7 @@ def fetch(repo, spec):
     with ThreadPoolExecutor(8) as ex:
         heads = list(ex.map(lambda f: header(repo, sha, f), files))
     return {"repo": repo, "sha": sha, "tie_word_embeddings": tied(repo, sha, files),
-            "files": dict(zip(files, heads))}
+            "files": dict(zip(files, heads, strict=True))}
 
 
 def main(which):

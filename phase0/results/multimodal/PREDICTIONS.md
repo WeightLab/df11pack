@@ -34,8 +34,11 @@ A. Wrong as committed, right after two fixes. Qwen3.5's character classes broke
 B. The model files: all right. Qwen3-VL-8B-Instruct and -Thinking (794 tensors each),
    Qwen2.5-VL-7B (747), Qwen2.5-Omni-7B (2,403), Qwen3.5-9B cast to BF16 (772) and Krea-2
    cast to BF16 (379): every tensor and the whole file identical (SHA-256). config.json:
-   wrong as predicted ("identical"); every release's has CRLF line endings, and is
-   identical to df11pack's once they are removed (`config_json_check.txt`).
+   prediction wrong (predicted identical). Two differences: every release's has CRLF
+   line endings, and df11pack wrote the source's `model_type` too (a df11pack bug, fixed
+   the same day). After the fix each is identical to df11pack's once CRs are removed
+   (`config_json_check.txt`; this check first said "only line endings", which was
+   wrong: see `SESSION.md`).
 C. 6. Not tested: the second BF16 run was served from ComfyUI's cache
    (`comfyui_server.log`: executed in 0.11 s, against 13.56 s and 9.71 s). 7. Right: df11pack's file loads with `DFloat11ModelLoader`
    and gives exactly the BF16 run's pixels (768 x 768, 0 differ).

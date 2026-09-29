@@ -154,7 +154,8 @@ fn all_defs() -> Result<Vec<(String, String, String)>, String> {
         .collect();
     if let Ok(dir) = std::env::var("DF11PACK_ARCH_DIR") {
         let rd = std::fs::read_dir(&dir).map_err(|e| format!("DF11PACK_ARCH_DIR={dir}: {e}"))?;
-        for e in rd.filter_map(|e| e.ok()) {
+        for e in rd {
+            let e = e.map_err(|e| format!("DF11PACK_ARCH_DIR={dir}: {e}"))?;
             let p = e.path();
             if p.extension().is_some_and(|x| x == "toml") {
                 let name = p

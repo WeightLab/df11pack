@@ -200,6 +200,8 @@ pub enum WriteError {
     },
     St(StError),
     Io(std::io::Error),
+    /// The source's config.json exists but is not valid JSON.
+    SourceConfig(String),
     /// A tensor to be compressed is not BF16. DF11 is a BF16 format and dtype
     /// conversion is out of scope; read as BF16, the bytes would encode wrong
     /// weights that even safe mode could not catch.
@@ -227,6 +229,7 @@ impl fmt::Display for WriteError {
             ),
             Self::St(e) => write!(f, "{e}"),
             Self::Io(e) => write!(f, "{e}"),
+            Self::SourceConfig(m) => write!(f, "source config.json: {m}"),
             Self::Keys(e) => write!(f, "{e}"),
             Self::NotBf16 { tensor, dtype } => write!(
                 f,
@@ -555,11 +558,19 @@ pub fn write_directory(
         r
     };
 
-    // The source config drives the tie check and the output config.
-    let source_config: Option<serde_json::Value> = Some(src.dir().join("config.json"))
-        .filter(|p| p.is_file())
-        .and_then(|p| std::fs::read(p).ok())
-        .and_then(|b| serde_json::from_slice(&b).ok());
+    // The source config drives the tie check and the output config. No config.json is
+    // allowed (single-file checkpoints); one that cannot be read or parsed is an error,
+    // not "no config": a silently missing tie_word_embeddings changes the output.
+    let cfg_path = src.dir().join("config.json");
+    let source_config: Option<serde_json::Value> = if cfg_path.is_file() {
+        let bytes = std::fs::read(&cfg_path)?;
+        Some(
+            serde_json::from_slice(&bytes)
+                .map_err(|e| WriteError::SourceConfig(format!("{}: {e}", cfg_path.display())))?,
+        )
+    } else {
+        None
+    };
 
     // Tied tensors: upstream's save_pretrained refuses to write two tensors that
     // share storage, and drops the tied view. The tie is a property of the model
@@ -778,7 +789,14 @@ pub fn write_directory(
             } else {
                 ConfigMode::PreserveSource
             };
-            let mut cfg = build_config(source_config.as_ref(), def, mode);
+            // The single file is what the official compress_model writes with
+            // save_single_file=True: a config of `dfloat11_config` alone, never the
+            // source's model_type (dfloat11 0.5.0; mingyi456's single-file releases).
+            let source = match layout {
+                Layout::DiffusersSingle => None,
+                _ => source_config.as_ref(),
+            };
+            let mut cfg = build_config(source, def, mode);
             if let (Some(block), Some(o)) = (opts.idx8_block, cfg.as_object_mut()) {
                 // Not DF11: no loader may take this for a dfloat11_config.
                 if let Some(mut c) = o.remove("dfloat11_config") {

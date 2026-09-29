@@ -23,7 +23,7 @@ finish() { strip $R $OUT/$NAME.df11pack.log 2>/dev/null; cat $R; exit $1; }
 echo "# $(date -u +%FT%TZ) df11pack $($BIN --version 2>/dev/null) ($(git -C $ROOT rev-parse --short HEAD 2>/dev/null)), arch $ARCH"
 echo "# source  $SRC_REPO@$SRC_REV $SRC_FILE"
 echo "# release $REL_REPO@$REL_REV $REL_FILE"
-echo "# machine: $(lscpu | sed -n 's/^Model name: *//p' | head -1), $(free -g | awk '/^Mem/{print $2}') GB RAM, $(uname -sr)"
+echo "# machine: $(lscpu | sed -n 's/^Model name: *//p' | head -1), $(free -g | awk '/^Mem/{print $2}') GiB RAM, $(uname -sr)"
 echo "# command: $(basename "$BIN") compress <source> --arch $ARCH --ram ${RAM:-2G}"
 } > $R
 : > $OUT/$NAME.df11pack.log
@@ -33,8 +33,9 @@ print(hf_hub_download('$1', '$3', revision='$2', local_dir='$WD/$4'))" 2>&1 | ta
 if [ "$SRC_FILE" = "*" ]; then
     $PY -c "
 from huggingface_hub import snapshot_download
-snapshot_download('$SRC_REPO', revision='$SRC_REV', local_dir='$WD/src', allow_patterns=['*.safetensors', 'config.json'], max_workers=16)" > /dev/null 2>&1
-    SRC=$WD/src; ls $SRC/*.safetensors > /dev/null 2>&1 || SRC=""
+snapshot_download('$SRC_REPO', revision='$SRC_REV', local_dir='$WD/src', allow_patterns=['*.safetensors', 'config.json'], max_workers=16)" > $WD/snapshot.log 2>&1 \
+        || { echo "FAILED download: source snapshot: $(tail -1 $WD/snapshot.log)" >> $R; finish 1; }
+    SRC=$WD/src
 else
     SRC=$(dl $SRC_REPO $SRC_REV $SRC_FILE src)
 fi
@@ -47,9 +48,17 @@ if [ "${CAST:-0}" = 1 ]; then
     [ -f "$SRC" ] || SRC=$WD/src_bf16
     echo "source cast to BF16 (phase0/cast_bf16.py)" >> $R
 fi
-RELCFG=$($PY -c "
-from huggingface_hub import hf_hub_download
-print(hf_hub_download('$REL_REPO', 'config.json', revision='$REL_REV', local_dir='$WD/rel'))" 2>/dev/null | tail -1)
+# The release's config.json: absent is fine (ComfyUI files have none); present but not
+# downloadable is a failure, not a skipped comparison.
+HAS_CFG=$($PY -c "
+from huggingface_hub import HfApi
+print(int(HfApi().file_exists('$REL_REPO', 'config.json', revision='$REL_REV')))" 2>> $R) \
+    || { echo "FAILED: could not ask whether the release has a config.json" >> $R; finish 1; }
+RELCFG=""
+if [ "$HAS_CFG" = 1 ]; then
+    RELCFG=$(dl $REL_REPO $REL_REV config.json rel)
+    [ -f "$RELCFG" ] || { echo "FAILED download: the release's config.json: $RELCFG" >> $R; finish 1; }
+fi
 rm -rf $WD/out
 TIME=""; [ -x /usr/bin/time ] && TIME="/usr/bin/time -v"   # peak memory when GNU time exists
 T0=$(date +%s)
@@ -64,14 +73,15 @@ echo "## files (SHA-256)" >> $R
 sha256sum "$REL" $WD/out/*.safetensors | sed "s#$WD/##" >> $R
 H=$(sha256sum "$REL" $WD/out/*.safetensors | awk '{print $1}' | sort -u | wc -l)
 N=$(ls $WD/out/*.safetensors 2>/dev/null | wc -l)
-CFG_OK=1
-if [ -f "$RELCFG" ]; then
-    if cmp -s "$RELCFG" $WD/out/config.json; then echo "config.json: identical" >> $R
-    elif cmp -s <(tr -d '\r' < "$RELCFG") $WD/out/config.json; then
+CFG_OK=1; CFG_NOTE=""
+if [ -n "$RELCFG" ]; then
+    if cmp -s "$RELCFG" $WD/out/config.json; then echo "config.json: identical" >> $R; CFG_NOTE=", config.json identical"
+    elif cmp -s <(sed 's/\r$//' "$RELCFG") $WD/out/config.json; then
         echo "config.json: identical except line endings (the release's has CRLF)" >> $R
+        CFG_NOTE=", config.json identical except its CRLF line endings"
     else echo "config.json: DIFFERS" >> $R; CFG_OK=0; fi
 fi
 if [ $VRC -eq 0 ] && [ $N -eq 1 ] && [ $H -eq 1 ] && [ $CFG_OK -eq 1 ]; then
-    echo "CHECK: PASS (every tensor and the whole file identical${RELCFG:+, config.json too})" >> $R; finish 0
+    echo "CHECK: PASS (every tensor and the model file identical$CFG_NOTE)" >> $R; finish 0
 fi
 echo "CHECK: FAILED (verify exit $VRC, $N output files, $H distinct hashes, config ok $CFG_OK)" >> $R; finish 1

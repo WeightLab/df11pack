@@ -14,7 +14,8 @@ ROOT=$PWD; W=${W:-/root/w}; X=${X:-/root/x}; mkdir -p $W $X
 R=$ROOT/phase0/results/multimodal; mkdir -p $R
 LOG=$R/session.log
 log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$LOG"; }
-log "start; df11pack $(cat COMMIT 2>/dev/null); $(nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader); $(lscpu | sed -n 's/^Model name: *//p' | head -1); $(nproc) CPUs"
+[ -s COMMIT ] || { echo "FAILED: no COMMIT file (the commit this copy was made from)"; exit 1; }
+log "start; df11pack $(cat COMMIT); $(nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader); $(lscpu | sed -n 's/^Model name: *//p' | head -1); $(nproc) CPUs"
 nvidia-smi --query-gpu=timestamp,clocks.sm,temperature.gpu,power.draw,utilization.gpu,memory.used \
     --format=csv -l 5 > $R/gpu_monitor.csv 2>&1 &
 MON=$!
@@ -22,12 +23,12 @@ MON=$!
 # Python for phase0 (official compressor, casting, downloads); torch from the image.
 [ -x $X/venv/bin/python ] || python3 -m venv --system-site-packages $X/venv
 PY=$X/venv/bin/python
-$X/venv/bin/pip install -q -r phase0/requirements.txt 2>&1 | tail -1
+$X/venv/bin/pip install -q -r phase0/requirements.txt || { log "FAILED: pip install"; exit 1; }
 $X/venv/bin/pip freeze > $R/pip_freeze_phase0.txt
 # df11pack from this commit (the definitions are built into the binary).
 command -v cargo > /dev/null || { curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal > /dev/null 2>&1; }
 export PATH=$HOME/.cargo/bin:$PATH
-cargo build --release -q 2>&1 | tail -3
+cargo build --release -q || { log "FAILED: cargo build"; exit 1; }
 BIN=$ROOT/target/release/df11pack
 log "df11pack: $($BIN --version); rustc $(rustc --version)"
 
@@ -39,12 +40,17 @@ done
 # (fetched back; freeze_fixtures.py and the Rust tests run where the other fixtures are)
 
 # B: byte comparison against the releases (revisions: the ones the real headers were read at)
-rev() { $PY -c "import json; print(json.load(open('phase0/fixtures/real_headers/$1.json'))['$2']['sha'])"; }
+rev() {   # definition source|release -> the revision its real header was read at; never empty
+    local r; r=$($PY -c "import json; print(json.load(open('phase0/fixtures/real_headers/$1.json'))['$2']['sha'])") \
+        && [ -n "$r" ] || { log "FAILED: no revision for $1 $2"; exit 1; }
+    echo "$r"
+}
 check() {   # name definition source_repo release_repo release_file [CAST=1]
     local name=$1 def=$2 src=$3 rel=$4 relf=$5; shift 5
     log "B: $name"
     env "$@" PY=$PY BIN=$BIN RAM=16G RESULTS=multimodal bash phase0/check_comfyui_release.sh $name \
-        $src "$(rev "$def" source)" '*' $rel "$(rev "$def" release)" $relf $def $W/$name 2>&1 | grep -E "CHECK|FAILED|config|tensors compared" | tee -a "$LOG"
+        $src "$(rev "$def" source)" '*' $rel "$(rev "$def" release)" $relf $def $W/$name > $W/check.out 2>&1
+    log "  exit $?"; grep -E "CHECK|FAILED|config|tensors compared" $W/check.out | tee -a "$LOG"
     rm -rf "${W:?}/$name"
 }
 check qwen3-vl-8b-instruct qwen3-vl-mingyi Qwen/Qwen3-VL-8B-Instruct mingyi456/Qwen3-VL-8B-Instruct-DF11 model.safetensors
@@ -70,7 +76,8 @@ C=$X/ComfyUI
 [ -x $X/cvenv/bin/python ] || python3 -m venv --system-site-packages $X/cvenv
 CPY=$X/cvenv/bin/python
 # dfloat11 0.5.0 imports no_init_weights from transformers 4.x (moved in 5.x): pin 4.x.
-$X/cvenv/bin/pip install -q -r $C/requirements.txt 'transformers==4.57.6' 'dfloat11[cuda12]==0.5.0' huggingface_hub 2>&1 | tail -1
+$X/cvenv/bin/pip install -q -r $C/requirements.txt 'transformers==4.57.6' 'dfloat11[cuda12]==0.5.0' huggingface_hub \
+    || { log "FAILED: pip install (ComfyUI)"; exit 1; }
 $X/cvenv/bin/pip freeze > $R/pip_freeze_comfyui.txt
 log "C: ComfyUI $(git -C $C rev-parse --short HEAD), Extended $(git -C $C/custom_nodes/ComfyUI-DFloat11-Extended rev-parse --short HEAD)"
 LREV=$(rev lumina2-comfyui source)
@@ -86,10 +93,11 @@ cp $W/lumina_df11/model.safetensors $C/models/diffusion_models/lumina2_df11pack.
 sha256sum $C/models/diffusion_models/lumina2_df11pack.safetensors | cut -c1-64 | sed 's/^/C: df11pack Lumina file sha256 /' | tee -a "$LOG"
 (cd $C && $CPY main.py --listen 127.0.0.1 --port 8188 --disable-auto-launch > $R/comfyui_server.log 2>&1 &)
 for _ in $(seq 1 60); do curl -s 127.0.0.1:8188/system_stats > /dev/null && break; sleep 5; done
-log "C: Lumina-Image-2.0, BF16 twice and df11pack's DF11 once"
+curl -s 127.0.0.1:8188/system_stats > /dev/null || { log "FAILED: the ComfyUI server did not start"; exit 1; }
+log "C: Lumina-Image-2.0 (comfyui_load_test.py; at 8230e5c: BF16 twice and DF11 once)"
 $CPY gpu_session/comfyui_load_test.py --bf16 lumina_2_model_bf16.safetensors --df11 lumina2_df11pack.safetensors \
     --clip gemma_2_2b_fp16.safetensors --vae ae.safetensors --out $R/comfyui_load_test_lumina2.json 2>&1 | tee -a "$LOG"
-cp $C/output/*.png $R/ 2>/dev/null
+cp $C/output/*.png $R/ || log "FAILED: no image written"
 pkill -f "main.py --listen 127.0.0.1 --port 8188" || true
 kill $MON
 sed -i "s#$W/#<workdir>/#g; s#$X/#<x>/#g; s#$ROOT/#<df11pack>/#g" $R/session.log $R/comfyui_server.log

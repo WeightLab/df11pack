@@ -1,0 +1,42 @@
+# 2026-09-29: carriage returns in the official compressor's config.json of every synthetic set
+# (phase0/out/official/synthetic-*/config.json, made by make_synthetic.py with dfloat11 0.5.0 on Linux;
+#  gitignored, SHA-256 of each in phase0/fixtures/MANIFEST.json json_sha256). Command:
+#  for f in phase0/out/official/synthetic-*/config.json; do echo "$(tr -cd '\\r' < $f | wc -c) $f"; done
+0 synthetic-acestep15-comfyui/config.json
+0 synthetic-anima-comfyui/config.json
+0 synthetic-bagel-7b-mot/config.json
+0 synthetic-chroma-base-diffusers-mingyi/config.json
+0 synthetic-chroma-comfyui/config.json
+0 synthetic-chroma-diffusers/config.json
+0 synthetic-chroma-radiance-comfyui/config.json
+0 synthetic-cosmos-t2i-predict2-comfyui/config.json
+0 synthetic-ernie-image-comfyui/config.json
+0 synthetic-flux2-alt-comfyui/config.json
+0 synthetic-flux2-comfyui/config.json
+0 synthetic-flux-comfyui/config.json
+0 synthetic-flux-dev-diffusers/config.json
+0 synthetic-flux-kontext-dev-diffusers/config.json
+0 synthetic-flux-schnell-comfyui/config.json
+0 synthetic-gemma-3/config.json
+0 synthetic-hidream-i1-diffusers/config.json
+0 synthetic-krea2-comfyui/config.json
+0 synthetic-lens-comfyui/config.json
+0 synthetic-llama-3.3-70b/config.json
+0 synthetic-longcat-image-comfyui/config.json
+0 synthetic-lumina2-comfyui/config.json
+0 synthetic-omnigen2-mllm/config.json
+0 synthetic-omnigen2-transformer-diffusers/config.json
+0 synthetic-ovis-image-comfyui/config.json
+0 synthetic-phi-4/config.json
+0 synthetic-qwen2.5-omni-mingyi/config.json
+0 synthetic-qwen2.5-vl-mingyi/config.json
+0 synthetic-qwen3.5-mingyi/config.json
+0 synthetic-qwen3-8b/config.json
+0 synthetic-qwen3-vl-mingyi/config.json
+0 synthetic-qwen-image21-comfyui/config.json
+0 synthetic-qwen-image-diffusers-single/config.json
+0 synthetic-sd35-large-diffusers/config.json
+0 synthetic-sdxl-comfyui/config.json
+0 synthetic-wan-diffusers/config.json
+0 synthetic-zimage-comfyui/config.json
+0 synthetic-zimage-pixel-space-comfyui/config.json

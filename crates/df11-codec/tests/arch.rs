@@ -248,3 +248,40 @@ fn json_definitions_read_as_their_toml() {
     let good = format!(r#"{base}, "unit": [{{"pattern": "a", "attrs": []}}]}}"#);
     assert!(ArchDef::from_json(&good).is_ok());
 }
+
+#[test]
+fn replacements_and_fields_are_checked_narrowly() {
+    let base = r#"
+name = "x"
+layout = "transformers"
+format_version = "0.5.0"
+threads_per_block = [512]
+bytes_per_thread = 8
+source = "test"
+"#;
+    let unit = "\n[[unit]]\npattern = 'a'\nattrs = []\n";
+    let rename = |rep: &str| {
+        format!("{base}\n[keys]\n[[keys.rename]]\npattern = '^m\\.(x)\\.'\nreplacement = '{rep}'\n{unit}")
+    };
+    // Rust's group syntax is accepted; Python's is refused, not written literally.
+    assert!(ArchDef::from_toml(&rename("m.${1}.")).is_ok());
+    for bad in ["m.\\1.", "m.\\g<1>."] {
+        assert!(
+            matches!(
+                ArchDef::from_toml(&rename(bad)),
+                Err(ArchError::BadKeyRule { .. })
+            ),
+            "{bad} must be refused"
+        );
+    }
+    // A misspelt field is refused, at the top level and in a unit.
+    assert!(ArchDef::from_toml(&format!("{base}{unit}")).is_ok());
+    assert!(matches!(
+        ArchDef::from_toml(&format!("{base}units = []\n{unit}")),
+        Err(ArchError::Parse(_))
+    ));
+    assert!(matches!(
+        ArchDef::from_toml(&format!("{base}\n[[unit]]\npattern = 'a'\nattr = []\n")),
+        Err(ArchError::Parse(_))
+    ));
+}

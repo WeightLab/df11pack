@@ -34,7 +34,7 @@ SETS = [
     dict(name=f"synthetic-{p.name[len('synthetic-'):]}", provenance="locally-compressed",
          out=p, src=ROOT/f"corpus/synthetic/{p.name[len('synthetic-'):]}",
          note=f"Synthetic {p.name[len('synthetic-'):]}: definition's module names, hidden 256, "
-              "every pattern instantiated (digit runs 0 and 1, every class member).")
+              "every pattern instantiated (digit runs 0 and 1, every name character a class accepts).")
     for p in sorted((ROOT/"out/official").glob("synthetic-*"))
     if p.name[len("synthetic-"):] not in
        ["flux-comfyui", "chroma-comfyui", "flux-dev-diffusers", "chroma-diffusers"]

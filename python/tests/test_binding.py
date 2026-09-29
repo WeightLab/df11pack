@@ -1,7 +1,9 @@
 """The binding must write exactly what the `df11pack` command writes.
 
-Ground truth: the command-line binary built from the same repository
-(target/release/df11pack, or DF11PACK_BIN). A small random BF16 model with Qwen3's
+Reference: the command-line binary built from the same repository
+(target/release/df11pack, or DF11PACK_BIN). It uses the same encoder, so these tests
+check the binding's wiring (definitions, options, files); the encoder itself is checked
+against the official compressor's output by the Rust tests. A small random BF16 model with Qwen3's
 layer names is compressed three ways -- the command with the built-in qwen3-4b
 definition, the binding with the same name, the binding with that definition's
 pattern_dict -- and every output file must be byte-identical. A pattern_dict in
@@ -96,26 +98,58 @@ class Binding(unittest.TestCase):
         self.assertEqual(digests(self.tmp / "safe"), self.want)
 
     def test_bad_input_is_refused(self):
-        with self.assertRaises(ValueError):
-            df11pack.compress(self.tmp / "src", self.tmp / "x", pattern_dict=QWEN3_4B, layout="nope")
-        with self.assertRaises(ValueError):
-            df11pack.compress(self.tmp / "src", self.tmp / "x", arch="no-such-model")
-        with self.assertRaises(ValueError):          # attribute missing from the model
-            df11pack.compress(self.tmp / "src", self.tmp / "x", layout="transformers",
+        src, x = self.tmp / "src", self.tmp / "x"
+        with self.assertRaisesRegex(ValueError, "layout 'nope'"):
+            df11pack.compress(src, x, pattern_dict=QWEN3_4B, layout="nope")
+        with self.assertRaisesRegex(ValueError, "no definition 'no-such-model'"):
+            df11pack.compress(src, x, arch="no-such-model")
+        with self.assertRaisesRegex(ValueError, "matched no modules"):   # its only attribute is not in the model
+            df11pack.compress(src, x, layout="transformers",
                               pattern_dict={r"model\.layers\.\d+": ["self_attn.nope"]})
-        with self.assertRaises(ValueError):
-            df11pack.compress(self.tmp / "src", self.tmp / "x")
+        with self.assertRaisesRegex(ValueError, "either arch or pattern_dict"):
+            df11pack.compress(src, x)
+        with self.assertRaisesRegex(ValueError, "pattern_dict is empty"):
+            df11pack.compress(src, x, pattern_dict={}, layout="transformers")
+        with self.assertRaisesRegex(ValueError, r"\$\{1\}"):          # Python's \1 in a rename
+            df11pack.compress(src, x, pattern_dict=QWEN3_4B, layout="transformers",
+                              keys={"rename": [{"pattern": r"^model\.(layers)\.", "replacement": r"m.\1."}]})
+        with self.assertRaises(OSError):                             # a file that is not there
+            df11pack.compress(self.tmp / "missing.safetensors", x, arch="qwen3-4b")
 
     def test_options_are_checked(self):
-        with self.assertRaises(TypeError):           # attributes as a string
-            df11pack.compress(self.tmp / "src", self.tmp / "x", layout="transformers",
+        src, x = self.tmp / "src", self.tmp / "x"
+        with self.assertRaisesRegex(TypeError, "list of attribute names"):   # attributes as a string
+            df11pack.compress(src, x, layout="transformers",
                               pattern_dict={r"model.layers.\d+": "self_attn.q_proj"})
-        with self.assertRaises(ValueError):          # definition fields with a named arch
-            df11pack.compress(self.tmp / "src", self.tmp / "x", arch="qwen3-4b", layout="transformers")
-        with self.assertRaises(ValueError):          # the command rejects 1.5G too
-            df11pack.compress(self.tmp / "src", self.tmp / "x", arch="qwen3-4b", ram="1.5G")
-        r = df11pack.compress(self.tmp / "src", self.tmp / "ram", arch="qwen3-4b", ram="512M")
+        for kw in ({"keys": []}, {"keys": "x"}, {"file": 5}, {"name": 3}):
+            with self.assertRaises(TypeError, msg=str(kw)):
+                df11pack.compress(src, x, pattern_dict=QWEN3_4B, layout="transformers", **kw)
+        for kw in ({"layout": "transformers"}, {"name": "python"}, {"format_version": "0.5.0"}):
+            with self.assertRaisesRegex(ValueError, "only with pattern_dict", msg=str(kw)):
+                df11pack.compress(src, x, arch="qwen3-4b", **kw)
+        with self.assertRaisesRegex(ValueError, "at least 1"):
+            df11pack.compress(src, x, arch="qwen3-4b", workers=0)
+        with self.assertRaises(TypeError):
+            df11pack.compress(src, x, arch="qwen3-4b", safe="yes")
+        r = df11pack.compress(src, self.tmp / "ram", arch="qwen3-4b", ram="512M", workers=1)
         self.assertEqual(r["units"], 2)
+        self.assertEqual(digests(self.tmp / "ram"), self.want)
+
+    def test_ram_sizes_parse_as_the_command(self):
+        rb = df11pack._ram_bytes
+        self.assertEqual(rb("512M"), 512 << 20)
+        self.assertEqual(rb("4G"), 4 << 30)
+        self.assertEqual(rb("7k"), 7 << 10)
+        self.assertEqual(rb(1000), 1000)
+        self.assertIsNone(rb(None))
+        for bad in ("1.5G", "G", "", "-1", "\u0661\u0662M", "4T"):     # the command rejects these
+            with self.assertRaises(ValueError, msg=bad):
+                rb(bad)
+        for bad in (-1, 0, 1 << 64, "99999999999G"):
+            with self.assertRaisesRegex(ValueError, "out of range", msg=str(bad)):
+                rb(bad)
+        with self.assertRaises(TypeError):
+            rb(True)
 
     def test_arch_dir_adds_definitions(self):
         d = self.tmp / "defs"
@@ -140,7 +174,7 @@ class Binding(unittest.TestCase):
         except ImportError as e:
             self.skipTest(f"needs torch: {e}")
         w = torch.zeros(4, 4, dtype=torch.bfloat16)
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "shares memory with"):
             df11pack.compress_state_dict({"a.weight": w, "b.weight": w}, self.tmp / "tied",
                                          pattern_dict={"a": []}, layout="transformers")
 

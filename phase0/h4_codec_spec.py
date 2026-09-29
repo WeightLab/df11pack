@@ -330,7 +330,7 @@ def get_luts(table: dict) -> np.ndarray:
             luts[pi, i] = curr_val
 
     lens = np.zeros((1, 256), dtype=np.uint8)
-    for key, (bits, val) in table.items():
+    for key, (bits, _val) in table.items():
         if isinstance(key, int):
             lens[-1, key] = bits
 

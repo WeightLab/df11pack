@@ -13,7 +13,9 @@ A running ComfyUI server is driven through its HTTP API (POST /prompt, GET /hist
     python comfyui_load_test.py --url http://127.0.0.1:8188 --bf16 NAME --df11 NAME \
         --clip NAME --vae NAME --out results.json
 """
-import argparse, hashlib, io, json, time, urllib.parse, urllib.request
+import argparse, hashlib, io, json, sys, time, urllib.parse, urllib.request
+
+DEADLINE_S = 1800          # one prompt; a hung server fails the run instead of waiting forever
 
 WORKFLOW = {
     "loader": {"class_type": None, "inputs": {}},
@@ -57,18 +59,24 @@ def run(url, loader, clip, vae, prefix, seed=None):
         h = call(url, f"/history/{pid}")
         if pid in h:
             break
+        if time.time() - t0 > DEADLINE_S:
+            return {"ok": False, "status": f"no result after {DEADLINE_S} s", "seconds": round(time.time() - t0, 1)}
         time.sleep(2)
     entry = h[pid]
     status = entry.get("status", {})
     if status.get("status_str") != "success":
         return {"ok": False, "status": status, "seconds": round(time.time() - t0, 1)}
+    # ComfyUI reports which nodes it served from its cache; the sampler must have run.
+    cached = [n for kind, data in status.get("messages", []) if kind == "execution_cached"
+              for n in data.get("nodes", [])]
     img = entry["outputs"]["save"]["images"][0]
     q = urllib.parse.urlencode({"filename": img["filename"], "subfolder": img["subfolder"], "type": img["type"]})
     png = urllib.request.urlopen(f"{url}/view?{q}", timeout=60).read()
     from PIL import Image
     import numpy as np
     px = np.asarray(Image.open(io.BytesIO(png)).convert("RGB"))
-    return {"ok": True, "file": img["filename"], "seconds": round(time.time() - t0, 1),
+    return {"ok": True, "sampler_executed": "sample" not in cached, "cached_nodes": cached,
+            "file": img["filename"], "seconds": round(time.time() - t0, 1),
             "pixels_sha256": hashlib.sha256(px.tobytes()).hexdigest(), "shape": list(px.shape),
             "mean": float(px.mean()), "_px": px}
 
@@ -103,9 +111,15 @@ def main():
         res["identical"] = res["compare"]["bf16 vs df11"]["same_sha256"]
         # The comparison can fail: another seed must differ.
         res["other_seed_differs"] = not res["compare"]["bf16 vs bf16_other_seed"]["same_sha256"]
+        res["all_executed"] = all(v["sampler_executed"] for v in runs.values())
+    ok = (all(v["ok"] for v in runs.values()) and res.get("identical") and res.get("other_seed_differs")
+          and res.get("all_executed") and res["compare"]["bf16 vs bf16_again"]["same_sha256"]
+          and res["compare"]["df11 vs df11_again"]["same_sha256"])
+    res["pass"] = bool(ok)
     print(json.dumps(res, indent=1))
     with open(a.out, "w") as f:
         json.dump(res, f, indent=1)
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":

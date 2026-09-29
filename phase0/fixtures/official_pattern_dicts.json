@@ -964,7 +964,7 @@
   "layout": "diffusers-single",
   "file": "model.safetensors",
   "revision": "52867cabac7d9251b169843224c8c98f7f04a485",
-  "description": "Qwen3.5, single file, community release; the release has no mtp.* tensors and no F32 (cast on load).",
+  "description": "Qwen3.5, single file, community release; the release has no mtp.* tensors, and BF16 where the source has 48 F32 tensors.",
   "pattern_dict": {
    "model\\.visual\\.blocks\\.\\d+": [
     "attn.qkv",

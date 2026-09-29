@@ -107,7 +107,7 @@ def ref_get_luts(table):
             luts[pi, i] = curr_val  # noqa: F821 (matches original)
 
     lens = np.zeros((1, 256), dtype=np.uint8)
-    for key, (bits, val) in table.items():
+    for key, (bits, _val) in table.items():
         if isinstance(key, int):
             lens[-1, key] = bits
 

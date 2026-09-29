@@ -140,7 +140,8 @@ fn check(name: &str, fx: &Value, def: &ArchDef) -> Vec<String> {
             let (sd, ss) = lookup(t);
             if sd != *rd {
                 *copied_dtype.entry(format!("{sd}->{rd}")).or_insert(0) += 1;
-            } else if ss != *rs {
+            }
+            if ss != *rs {
                 bad.push(format!("{t}: shape {ss:?}, release {rs:?}"));
             }
         }
@@ -197,50 +198,66 @@ fn diff(bad: &mut Vec<String>, what: &str, want: &BTreeSet<String>, got: &BTreeS
     }
 }
 
-/// Divergences that are understood, each with the text every one of its failure
-/// lines must contain. The test fails on anything else -- and on a listed
-/// divergence that no longer occurs, so this list cannot go stale. See FINDINGS,
-/// "Definitions against real checkpoints".
+/// Divergences that are understood, each with every failure line it produces, exactly
+/// (counts and dtypes included). The test fails on anything else -- a new or changed
+/// line included -- and on a listed divergence that no longer occurs, so this list
+/// cannot go stale. See FINDINGS, "Definitions against real checkpoints".
 const KNOWN: [(&str, &[&str], &str); 7] = [
-    // The release was made from the source cast to BF16 (as ComfyUI or transformers
-    // load it); df11pack refuses non-BF16 tensors to compress and copies the others
-    // unchanged. phase0/cast_bf16.py casts a checkpoint the same way first.
+    // The release was made from the source cast to BF16; df11pack refuses non-BF16
+    // tensors to compress and copies the others unchanged. phase0/cast_bf16.py casts a
+    // checkpoint first (shown to reproduce Krea-2 and Qwen3.5; inferred for the rest).
     (
         "hidream-i1-diffusers",
-        &["source not BF16", "copied tensor dtype"],
+        &[
+            r#"source not BF16: {"F16": 1072} tensors to compress"#,
+            r#"copied tensor dtype differs: {"F16->BF16": 543}"#,
+        ],
         "F16 source",
     ),
     (
         "krea2-comfyui",
-        &["source not BF16", "copied tensor dtype"],
+        &[
+            r#"source not BF16: {"F32": 5} tensors to compress"#,
+            r#"copied tensor dtype differs: {"F32->BF16": 169}"#,
+        ],
         "174 F32 tensors (5 in units), all BF16 in the release",
     ),
     (
         "omnigen2-transformer-diffusers",
-        &["source not BF16", "copied tensor dtype"],
+        &[
+            r#"source not BF16: {"F32": 302} tensors to compress"#,
+            r#"copied tensor dtype differs: {"F32->BF16": 280}"#,
+        ],
         "F32 source",
     ),
     (
         "wan-diffusers",
-        &["source not BF16", "copied tensor dtype"],
+        &[
+            r#"source not BF16: {"F32": 400} tensors to compress"#,
+            r#"copied tensor dtype differs: {"F32->BF16": 570}"#,
+        ],
         "F32 source",
     ),
     // Its tied lm_head is now reproduced; only the dtype remains.
     (
         "omnigen2-mllm",
-        &["source not BF16", "copied tensor dtype"],
+        &[
+            r#"source not BF16: {"F32": 416} tensors to compress"#,
+            r#"copied tensor dtype differs: {"F32->BF16": 409}"#,
+        ],
         "F32 source",
     ),
     (
         "qwen3.5-mingyi",
-        &["copied tensor dtype"],
+        &[r#"copied tensor dtype differs: {"F32->BF16": 48}"#],
         "48 F32 tensors outside units, BF16 in the release",
     ),
     // `__x0__` is an empty marker tensor (shape [0]): BF16 in the source, F32 in the
-    // release. No data differs, but the header does, so the file hash cannot match.
+    // release. Its header differs, so the file hash cannot match; values of the other
+    // tensors were not compared (headers only).
     (
         "chroma-radiance-comfyui",
-        &["copied tensor dtype"],
+        &[r#"copied tensor dtype differs: {"BF16->F32": 1}"#],
         "empty __x0__ marker is F32 in the release",
     ),
 ];
@@ -280,8 +297,8 @@ fn definitions_fit_real_checkpoints() {
                 ));
             }
             (false, Some((_, marks, why)))
-                if bad.iter().all(|b| marks.iter().any(|m| b.contains(m)))
-                    && marks.iter().all(|m| bad.iter().any(|b| b.contains(m))) =>
+                if bad.iter().all(|b| marks.iter().any(|m| b == m))
+                    && marks.iter().all(|m| bad.iter().any(|b| b == m)) =>
             {
                 report.push(format!("  known  {name}: {why}"));
             }

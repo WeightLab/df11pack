@@ -31,10 +31,12 @@ impl ModelSource {
                 vec![path.to_path_buf()],
             )
         } else if path.is_dir() {
+            // An entry that cannot be read is an error, not skipped: it could be a shard.
             let mut v: Vec<PathBuf> = std::fs::read_dir(path)
                 .map_err(StError::Io)?
-                .filter_map(|e| e.ok())
-                .map(|e| e.path())
+                .map(|e| e.map(|e| e.path()).map_err(StError::Io))
+                .collect::<Result<Vec<_>, _>>()?
+                .into_iter()
                 .filter(|p| p.extension().is_some_and(|x| x == "safetensors"))
                 .collect();
             // Deterministic order, so a duplicate is always reported against the
@@ -47,6 +49,11 @@ impl ModelSource {
                 )));
             }
             (path.to_path_buf(), v)
+        } else if !path.exists() {
+            return Err(StError::Io(std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                format!("{}: no such file or directory", path.display()),
+            )));
         } else {
             return Err(StError::Malformed(format!(
                 "{} is neither a file nor a directory",

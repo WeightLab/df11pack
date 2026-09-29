@@ -48,6 +48,7 @@ impl Layout {
 
 /// One compression unit pattern.
 #[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct UnitPattern {
     /// Regex matched against the full module name.
     pub pattern: String,
@@ -65,8 +66,10 @@ impl UnitPattern {
     }
 }
 
-/// A complete architecture definition.
+/// A complete architecture definition. Unknown fields are refused: a misspelt one
+/// (`units` for `unit`) would otherwise be dropped without a word.
 #[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ArchDef {
     pub name: String,
     pub layout: Layout,
@@ -195,6 +198,20 @@ impl ArchDef {
                 rule: rule.clone(),
                 message: e.to_string(),
             })?;
+        }
+        // Replacements use Rust's regex syntax, `${1}`; Python's `\1` or `\g<1>` would be
+        // written into the names literally.
+        for r in &self.keys.rename {
+            let b = r.replacement.as_bytes();
+            let python_ref = b
+                .windows(2)
+                .any(|w| w[0] == b'\\' && (w[1].is_ascii_digit() || w[1] == b'g'));
+            if python_ref {
+                return Err(ArchError::BadKeyRule {
+                    rule: r.replacement.clone(),
+                    message: "a replacement refers to a group as ${1}, not \\1 or \\g<1>".into(),
+                });
+            }
         }
         let mut seen = Vec::new();
         for u in &self.units {

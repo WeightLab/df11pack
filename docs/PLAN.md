@@ -472,7 +472,7 @@ damage without the source, value errors with it — and located to unit and chun
 
 35 definitions (39 since 2026-09-29), each byte-identical (whole files where the official code writes
 them) against a stand-in compressed by the official tool, and each passing
-`verify --level full`:
+`verify --level full` (the 35; for the 4 added 2026-09-29, byte identity only):
 
 - all 19 models in Extended's `pattern_dict.py` @ `414506d`, ComfyUI-native;
 - every official DFloat11 release with a `dfloat11_config` — 40 of 45 map to a

@@ -6,6 +6,24 @@ versions may change the command line.
 
 ## [Unreleased]
 
+### Fixed
+
+- The single-file layout (`diffusers-single`) wrote the source's `model_type` into
+  `config.json`; the official compressor writing one file writes only
+  `dfloat11_config`. It did not show before: the diffusers sources it was checked on
+  have no `model_type`.
+- A missing source path is reported as not found, not as a malformed file.
+- A source `config.json` that exists but is not valid JSON stops the compression; it
+  was read as "no config", which could change the tied-embedding handling.
+- A directory entry that cannot be read (source, `DF11PACK_ARCH_DIR`, the build) is an
+  error, not skipped.
+
+### Changed (definitions)
+
+- Unknown fields in a definition are refused (a misspelt `units` was ignored).
+- A rename replacement with Python's group syntax (`\1`, `\g<1>`) is refused: groups
+  are `${1}`; the other form was written into the names literally.
+
 ### Added
 
 - Definitions for four of mingyi456's multimodal releases: `qwen3-vl-mingyi`,

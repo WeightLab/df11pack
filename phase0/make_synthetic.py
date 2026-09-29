@@ -121,7 +121,8 @@ def instances(pattern):
         base = re.sub(r"\([^()]*\)", "{}", pattern, count=1)
         ok = [i for i in range(100) for n in instances(base.replace("{}", str(i)))
               if re.fullmatch(pattern, n)]
-        assert ok, pattern
+        if not ok:
+            raise ValueError(f"{pattern}: no integer below 100 matches its group")
         return sorted({n for i in (ok[0], ok[-1]) for n in instances(base.replace("{}", str(i)))})
     toks = re.findall(r"\\d\+\+?|\[[^\]]+\]|\\.|.", pattern)
     choices = []
@@ -131,9 +132,12 @@ def instances(pattern):
         elif t.startswith("["):
             # The name characters the class accepts (Qwen3.5: `[0,2-4,6-8]` is a range
             # set with a literal comma; a comma is not used in module names).
+            if t.startswith("[^"):
+                raise ValueError(f"{pattern}: negated class {t} is not expanded (it matches almost anything)")
             choices.append([c for c in NAME_CHARS if re.fullmatch(t, c)])
         elif t == "?":                         # the previous token is optional
-            assert choices, f"{pattern}: '?' with nothing before it"
+            if not choices:
+                raise ValueError(f"{pattern}: '?' with nothing before it")
             choices[-1] = [""] + choices[-1]
         elif t.startswith("\\"):
             choices.append([t[1]])
@@ -141,7 +145,8 @@ def instances(pattern):
             choices.append([t])
     names = ["".join(c) for c in product(*choices)]
     for n in names:
-        assert re.fullmatch(pattern, n), (pattern, n)
+        if not re.fullmatch(pattern, n):
+            raise ValueError(f"{pattern}: expanded to {n!r}, which it does not match")
     return names
 
 
