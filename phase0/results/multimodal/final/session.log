@@ -1,0 +1,130 @@
+[14:09:20] start; df11pack 5da49da; NVIDIA A40, 46068 MiB, 580.159.03; Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz
+[14:09:50] df11pack: df11pack 0.1.1; rustc rustc 1.98.1 (48a229cea 2026-09-01)
+[14:10:22] A: binding tests (torch 2.9.1+cu128)
+test_arch_dir_adds_definitions (test_binding.Binding.test_arch_dir_adds_definitions) ... ok
+test_bad_input_is_refused (test_binding.Binding.test_bad_input_is_refused) ... ok
+test_builtin_name_matches_the_command (test_binding.Binding.test_builtin_name_matches_the_command) ... ok
+test_options_are_checked (test_binding.Binding.test_options_are_checked) ... ok
+test_pattern_dict_matches_the_command (test_binding.Binding.test_pattern_dict_matches_the_command) ... ok
+test_ram_sizes_parse_as_the_command (test_binding.Binding.test_ram_sizes_parse_as_the_command) ... ok
+test_safe_mode_verifies_every_unit (test_binding.Binding.test_safe_mode_verifies_every_unit) ... ok
+test_shared_tensors_are_refused (test_binding.Binding.test_shared_tensors_are_refused) ... ok
+test_state_dict_matches_the_command (test_binding.Binding.test_state_dict_matches_the_command) ... ok
+test_the_pattern_dict_is_used (test_binding.Binding.test_the_pattern_dict_is_used) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.858s
+
+OK
+[14:10:25] A: binding tests exit 0
+[14:12:13] B: ComfyUI a7169322, Extended 414506d
+  wrote 1 safetensors file -> <workdir>/lumina_df11
+B: df11pack Lumina file sha256 cf33f6d2bac4ab788b62e3fe170169888d7495ec622f0a03e08b4f07eceb98d2
+[14:13:28] B: BF16, DF11, BF16, DF11, BF16 with another seed (--cache-none)
+{
+ "runs": {
+  "bf16": {
+   "ok": true,
+   "sampler_executed": true,
+   "cached_nodes": [],
+   "file": "bf16_00001_.png",
+   "seconds": 16.4,
+   "pixels_sha256": "5ce7b352e0e34e0ba3085b08a3a0bb9a6b7a66084e09ae7382353f822666bcc1",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 187.6126742892795
+  },
+  "df11": {
+   "ok": true,
+   "sampler_executed": true,
+   "cached_nodes": [],
+   "file": "df11_00001_.png",
+   "seconds": 16.2,
+   "pixels_sha256": "5ce7b352e0e34e0ba3085b08a3a0bb9a6b7a66084e09ae7382353f822666bcc1",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 187.6126742892795
+  },
+  "bf16_again": {
+   "ok": true,
+   "sampler_executed": true,
+   "cached_nodes": [],
+   "file": "bf16_again_00001_.png",
+   "seconds": 16.1,
+   "pixels_sha256": "5ce7b352e0e34e0ba3085b08a3a0bb9a6b7a66084e09ae7382353f822666bcc1",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 187.6126742892795
+  },
+  "df11_again": {
+   "ok": true,
+   "sampler_executed": true,
+   "cached_nodes": [],
+   "file": "df11_again_00001_.png",
+   "seconds": 14.3,
+   "pixels_sha256": "5ce7b352e0e34e0ba3085b08a3a0bb9a6b7a66084e09ae7382353f822666bcc1",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 187.6126742892795
+  },
+  "bf16_other_seed": {
+   "ok": true,
+   "sampler_executed": true,
+   "cached_nodes": [],
+   "file": "bf16_seed2_00001_.png",
+   "seconds": 14.1,
+   "pixels_sha256": "dfb72725572add8483966e51dacbc2097bf2fa13d4b73b142ccf4af960c33ab6",
+   "shape": [
+    768,
+    768,
+    3
+   ],
+   "mean": 175.64904841670284
+  }
+ },
+ "compare": {
+  "bf16 vs df11": {
+   "pixels_differing": 0,
+   "max_abs_diff": 0,
+   "same_sha256": true
+  },
+  "bf16 vs bf16_again": {
+   "pixels_differing": 0,
+   "max_abs_diff": 0,
+   "same_sha256": true
+  },
+  "df11 vs df11_again": {
+   "pixels_differing": 0,
+   "max_abs_diff": 0,
+   "same_sha256": true
+  },
+  "bf16 vs bf16_other_seed": {
+   "pixels_differing": 589629,
+   "max_abs_diff": 255,
+   "same_sha256": false
+  }
+ },
+ "identical": true,
+ "other_seed_differs": true,
+ "all_executed": true,
+ "pass": true
+}
+[14:14:45] B: load test exit 0
+[32m[INFO][0m [32mPrompt executed in 14.81 seconds[0m
+[32m[INFO][0m [32mPrompt executed in 14.79 seconds[0m
+[32m[INFO][0m [32mPrompt executed in 14.15 seconds[0m
+[32m[INFO][0m [32mPrompt executed in 13.54 seconds[0m
+[32m[INFO][0m [32mPrompt executed in 13.30 seconds[0m
+[14:14:45] ALL DONE

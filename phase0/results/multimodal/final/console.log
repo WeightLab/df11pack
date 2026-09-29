@@ -1,0 +1,50 @@
+[14:09:20] start; df11pack 5da49da; NVIDIA A40, 46068 MiB, 580.159.03; Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz
+info: syncing channel updates for stable-x86_64-unknown-linux-gnu
+info: latest update on 2026-09-03 for version 1.98.1 (48a229cea 2026-09-01)
+info: downloading 2 components
+[14:09:50] df11pack: df11pack 0.1.1; rustc rustc 1.98.1 (48a229cea 2026-09-01)
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded memoffset v0.9.1
+  Downloaded autocfg v1.5.1
+  Downloaded indoc v2.0.7
+  Downloaded target-lexicon v0.13.5
+  Downloaded pyo3-ffi v0.25.1
+  Downloaded pyo3-macros v0.25.1
+  Downloaded pyo3-macros-backend v0.25.1
+  Downloaded rustversion v1.0.23
+  Downloaded unindent v0.2.4
+  Downloaded pyo3-build-config v0.25.1
+  Downloaded once_cell v1.21.4
+  Downloaded portable-atomic v1.15.0
+  Downloaded syn v2.0.119
+  Downloaded libc v0.2.189
+  Downloaded pyo3 v0.25.1
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at <x>/venv/bin/python
+🔗 Found pyo3 bindings with abi3-py3.9 support
+Ignoring torch: markers 'extra == "torch"' don't match your environment
+Ignoring safetensors: markers 'extra == "torch"' don't match your environment
+Ignoring numpy: markers 'extra == "torch"' don't match your environment
+📦 Built wheel for abi3 Python ≥ 3.9 to /tmp/.tmpRCo8TR/df11pack-0.1.1-cp39-abi3-linux_x86_64.whl
+✏️ Setting installed package as editable
+🛠 Installed df11pack-0.1.1
+[14:10:22] A: binding tests (torch 2.9.1+cu128)
+[14:10:25] A: binding tests exit 0
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+torchaudio 2.9.1+cu128 requires torch==2.9.1, but you have torch 2.14.0 which is incompatible.
+[14:12:13] B: ComfyUI a7169322, Extended 414506d
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  wrote 1 safetensors file -> <workdir>/lumina_df11
+B: df11pack Lumina file sha256 cf33f6d2bac4ab788b62e3fe170169888d7495ec622f0a03e08b4f07eceb98d2
+[14:13:28] B: BF16, DF11, BF16, DF11, BF16 with another seed (--cache-none)
+[14:14:45] B: load test exit 0
+[32m[INFO][0m [32mPrompt executed in 14.81 seconds[0m
+[32m[INFO][0m [32mPrompt executed in 14.79 seconds[0m
+[32m[INFO][0m [32mPrompt executed in 14.15 seconds[0m
+[32m[INFO][0m [32mPrompt executed in 13.54 seconds[0m
+[32m[INFO][0m [32mPrompt executed in 13.30 seconds[0m
+[14:14:45] ALL DONE
+Terminated

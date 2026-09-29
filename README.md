@@ -141,7 +141,8 @@ named by `DF11PACK_ARCH_DIR` (the file name without `.toml` is then the name
   ComfyUI-DFloat11-Extended's `DFloat11ModelLoader` gives exactly the BF16 model's
   image, pixel for pixel: one prompt, one seed, 768 x 768, 20 steps; with ComfyUI's
   cache off, each model twice gives the same pixels and another seed differs
-  (`phase0/results/multimodal/followup/comfyui_load_test_lumina2.json`). The file is
+  (`phase0/results/multimodal/followup/`, and again on the final code:
+  `phase0/results/multimodal/final/`). The file is
   byte-identical to mingyi456's release, so this shows his loader reads it, as
   expected. The other image models were not loaded; reports welcome.
 

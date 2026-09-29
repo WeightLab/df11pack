@@ -1,0 +1,26 @@
+{
+ "first": {
+  "ok": true,
+  "sampler_executed": true,
+  "cached_nodes": [],
+  "seconds": 14.4
+ },
+ "same_prompt_again": {
+  "ok": true,
+  "sampler_executed": false,
+  "cached_nodes": [
+   "loader",
+   "clip",
+   "vae",
+   "shift",
+   "pos",
+   "neg",
+   "latent",
+   "sample",
+   "decode",
+   "save"
+  ],
+  "seconds": 2.0
+ },
+ "detection_works": true
+}

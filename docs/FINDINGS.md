@@ -1905,5 +1905,8 @@ file by file, on a small synthetic Qwen3 model. The state_dict path writes a tem
 safetensors file; its tests ran on the follow-up pod (torch 2.9.1, df11pack 2b5cfca):
 they first failed because safetensors needs numpy to write torch tensors (now declared),
 then all 9 tests passed (`followup/binding_tests_with_numpy.txt`, transcribed from the
-terminal). The binding's argument checks were narrowed after that (a later review); the
-torch tests of the final version: see the next session.
+terminal). The binding's argument checks were narrowed after that (a later review); on
+the final code (df11pack 5da49da, `phase0/results/multimodal/final/`) all 10 binding
+tests pass with torch, and the ComfyUI check passes again with the driver reading
+ComfyUI's own record of which nodes executed (shown to report a cached prompt when the
+cache is on).
