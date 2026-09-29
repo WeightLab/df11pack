@@ -1,0 +1,23 @@
+# Predictions for gpu_session/run_mingyi_checks.sh
+
+Written 2026-09-29, before the run, committed before it.
+
+A. Synthetic fixtures: the official `compress_model` runs on stand-in models for
+   qwen3-vl-mingyi, qwen2.5-vl-mingyi, qwen2.5-omni-mingyi and qwen3.5-mingyi, and
+   df11pack's output matches it byte for byte for all four (the Rust synthetic test).
+   Risk: `make_synthetic.py` builds module names from the patterns; Qwen3.5's patterns
+   use character classes (`[1,3][0,2-4,6-8]`), which it may not expand.
+
+B. Byte comparison against mingyi456's releases, whole file (SHA-256) and config.json:
+1. Qwen3-VL-8B-Instruct and -Thinking: identical (source names already match).
+2. Qwen2.5-VL-7B: identical, with the definition's two renames.
+3. Qwen2.5-Omni-7B: identical (F32 tensors outside units kept as F32 on both sides).
+4. Qwen3.5-9B with the source cast to BF16 by `phase0/cast_bf16.py` (torch
+   `.to(torch.bfloat16)`): identical.
+5. Krea-2 cast the same way: identical (the 2026-09-26 reply said the whole checkpoint
+   was cast; not yet checked by bytes).
+
+C. ComfyUI with ComfyUI-DFloat11-Extended, Lumina-Image-2.0, same seed and workflow:
+6. The two BF16 runs give the same pixels (one setup is deterministic).
+7. df11pack's DF11 file loads with `DFloat11ModelLoader` and gives exactly the BF16
+   run's pixels.
