@@ -106,6 +106,44 @@ class Binding(unittest.TestCase):
         with self.assertRaises(ValueError):
             df11pack.compress(self.tmp / "src", self.tmp / "x")
 
+    def test_options_are_checked(self):
+        with self.assertRaises(ValueError):          # attributes as a string
+            df11pack.compress(self.tmp / "src", self.tmp / "x", layout="transformers",
+                              pattern_dict={r"model.layers.\d+": "self_attn.q_proj"})
+        with self.assertRaises(ValueError):          # definition fields with a named arch
+            df11pack.compress(self.tmp / "src", self.tmp / "x", arch="qwen3-4b", layout="transformers")
+        with self.assertRaises(ValueError):          # the command rejects 1.5G too
+            df11pack.compress(self.tmp / "src", self.tmp / "x", arch="qwen3-4b", ram="1.5G")
+        r = df11pack.compress(self.tmp / "src", self.tmp / "ram", arch="qwen3-4b", ram="512M")
+        self.assertEqual(r["units"], 2)
+
+    def test_arch_dir_adds_definitions(self):
+        d = self.tmp / "defs"
+        d.mkdir(exist_ok=True)
+        text = dict(df11pack._df11pack.builtin_definitions())["qwen3-4b"]
+        (d / "mine.toml").write_text(text.replace('name = "qwen3-4b"', 'name = "mine"'))
+        old = os.environ.get("DF11PACK_ARCH_DIR")
+        os.environ["DF11PACK_ARCH_DIR"] = str(d)
+        try:
+            self.assertIn("mine", df11pack.architectures())
+            df11pack.compress(self.tmp / "src", self.tmp / "mine", arch="mine")
+        finally:
+            if old is None:
+                del os.environ["DF11PACK_ARCH_DIR"]
+            else:
+                os.environ["DF11PACK_ARCH_DIR"] = old
+        self.assertEqual(digests(self.tmp / "mine"), self.want)
+
+    def test_shared_tensors_are_refused(self):
+        try:
+            import torch
+        except ImportError as e:
+            self.skipTest(f"needs torch: {e}")
+        w = torch.zeros(4, 4, dtype=torch.bfloat16)
+        with self.assertRaises(ValueError):
+            df11pack.compress_state_dict({"a.weight": w, "b.weight": w}, self.tmp / "tied",
+                                         pattern_dict={"a": []}, layout="transformers")
+
     def test_state_dict_matches_the_command(self):
         try:
             import torch

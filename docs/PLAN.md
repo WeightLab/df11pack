@@ -470,7 +470,7 @@ damage without the source, value errors with it — and located to unit and chun
 
 ### Phase 7 — Remaining architectures — **DONE**
 
-35 definitions, each byte-identical (whole files where the official code writes
+35 definitions (39 since 2026-09-29), each byte-identical (whole files where the official code writes
 them) against a stand-in compressed by the official tool, and each passing
 `verify --level full`:
 

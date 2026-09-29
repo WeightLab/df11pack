@@ -1,9 +1,9 @@
 # df11pack for Python
 
 The df11pack compressor as a Python function, for programs that would otherwise call
-the command through `subprocess`. Same encoder and defaults as the command: the output
-for a given definition and source is the same, byte for byte (`tests/test_binding.py`
-checks this against the command).
+the command through `subprocess`. Same encoder and defaults as the command;
+`tests/test_binding.py` checks that the output equals the command's, file by file, on a
+small synthetic Qwen3 model.
 
 ```python
 import df11pack
@@ -28,7 +28,8 @@ The call releases the GIL while it runs.
 
 `compress_state_dict` writes the tensors to disk first (as much space as the BF16
 tensors take): the compressor reads safetensors files. The names must be the ones the
-definition expects.
+definition expects; tensors that share memory (tied weights) are refused, keep one.
+`DF11PACK_ARCH_DIR` adds or overrides definitions by name, as for the command.
 
 ## Build
 

@@ -93,9 +93,10 @@ df11pack verify out/ --source model/ --arch qwen3-8b --level full
 - **mingyi456's multimodal releases** (transformers, one file): Qwen3-VL-8B,
   Qwen2.5-VL-7B, Qwen2.5-Omni-7B, Qwen3.5-9B.
 
-Some releases were made from a checkpoint cast to BF16 (mingyi456's Krea-2 and Qwen3.5;
-the official HiDream, OmniGen2 and Wan 2.1). df11pack compresses BF16 only; cast the
-source first, the way ComfyUI and transformers load it: `python phase0/cast_bf16.py SRC OUT_DIR`
+Some releases were made from a checkpoint cast to BF16: mingyi456's Krea-2 and Qwen3.5
+(shown by reproducing them), and, judging from their dtypes only, the official HiDream,
+OmniGen2 and Wan 2.1. df11pack compresses BF16 only; cast the source first, the way
+ComfyUI and transformers load it: `python phase0/cast_bf16.py SRC OUT_DIR`
 (torch). That reproduced the Krea-2 and Qwen3.5 releases byte for byte.
 
 From Python: [python/README.md](python/README.md) (a built-in name or a `pattern_dict`
@@ -124,12 +125,16 @@ named by `DF11PACK_ARCH_DIR` (the file name without `.toml` is then the name
   Chroma1-HD, Krea-2 (source cast to BF16) in the ComfyUI layout
   (`phase0/results/comfyui/`); Qwen3-VL-8B-Instruct and -Thinking, Qwen2.5-VL-7B,
   Qwen2.5-Omni-7B and Qwen3.5-9B (cast) in one file (`phase0/results/multimodal/`).
-  Every model file is byte-identical. Their `config.json` differs only in line endings
-  (the releases' have CRLF). The other definitions were checked by names only.
+  Every model file is byte-identical. The five single-file transformers releases also
+  carry a `config.json`; each differs from df11pack's only in line endings (the
+  releases' have CRLF). The other 24 checked definitions were checked by header
+  (names, shapes, dtypes) only; 7 were not checked (above).
 - Loaded in ComfyUI on a GPU (A40, 2026-09-29): df11pack's Lumina-Image-2.0 file with
   ComfyUI-DFloat11-Extended's `DFloat11ModelLoader` gives exactly the BF16 model's
-  image, pixel for pixel (`phase0/results/multimodal/comfyui_load_test_lumina2.json`).
-  The other image models were not loaded; reports welcome.
+  image, pixel for pixel: one prompt, one seed, 768 x 768, 20 steps
+  (`phase0/results/multimodal/comfyui_load_test_lumina2.json`). The file is
+  byte-identical to mingyi456's release, so this shows his loader reads it, as
+  expected. The other image models were not loaded; reports welcome.
 
 Beyond the official format, all opt-in and clearly marked:
 

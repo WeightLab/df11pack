@@ -2,12 +2,13 @@
 do when they load a model in BF16 (torch's `.to(torch.bfloat16)`: round to nearest,
 ties to even). df11pack compresses BF16 only, and some published DF11 releases were made
 from a checkpoint cast this way on load (Krea-2: 174 F32 tensors in Comfy-Org's file,
-all BF16 in the release). Names, order within the output and non-float tensors are kept.
+all BF16 in the release). Names, metadata and non-float tensors are kept (safetensors
+orders the tensors in the output file itself).
 
     python phase0/cast_bf16.py SRC.safetensors|SRC_DIR OUT_DIR
 
 One output file per input file, same names. Memory: one input file's tensors in BF16
-at a time (Krea-2: about 13 GB), plus one tensor in F32.
+at a time (Krea-2: 12.8 billion weights, about 25.6 GB), plus one tensor in F32.
 """
 import json, shutil, sys
 from pathlib import Path

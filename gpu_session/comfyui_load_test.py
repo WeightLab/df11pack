@@ -1,9 +1,12 @@
 """Load a df11pack output in ComfyUI with ComfyUI-DFloat11-Extended's loader, on a GPU,
-and generate: the same Lumina-Image-2.0 text-to-image workflow three times, same seed,
-(1) the BF16 model with ComfyUI's UNETLoader, (2) the same again (the control: is one
-setup deterministic?), (3) df11pack's DF11 file with Extended's DFloat11ModelLoader.
-The images are compared pixel for pixel (DFloat11 decodes the exact BF16 weights, so
-(3) should equal (1) whenever (2) does).
+and generate with one Lumina-Image-2.0 text-to-image workflow, same seed: the BF16 model
+(ComfyUI's UNETLoader), df11pack's DF11 file (Extended's DFloat11ModelLoader), then each
+again, and the BF16 model with another seed. The images are compared pixel for pixel.
+DFloat11 decodes the exact BF16 weights, so DF11 should equal BF16 wherever BF16 equals
+itself. The repeat runs are a determinism control only if the server executes them:
+start it with --cache-none (ComfyUI otherwise serves an identical prompt from its cache;
+the 2026-09-29 run without it did). The other seed must give a different image, so the
+comparison is shown to be able to fail.
 
 A running ComfyUI server is driven through its HTTP API (POST /prompt, GET /history).
 
@@ -40,12 +43,14 @@ def call(url, path, data=None):
     return json.loads(urllib.request.urlopen(req, timeout=60).read())
 
 
-def run(url, loader, clip, vae, prefix):
+def run(url, loader, clip, vae, prefix, seed=None):
     wf = json.loads(json.dumps(WORKFLOW))
     wf["loader"] = loader
     wf["clip"]["inputs"]["clip_name"] = clip
     wf["vae"]["inputs"]["vae_name"] = vae
     wf["save"]["inputs"]["filename_prefix"] = prefix
+    if seed is not None:
+        wf["sample"]["inputs"]["seed"] = seed
     t0 = time.time()
     pid = call(url, "/prompt", {"prompt": wf})["prompt_id"]
     while True:
@@ -80,20 +85,24 @@ def main():
     bf16 = {"class_type": "UNETLoader", "inputs": {"unet_name": a.bf16, "weight_dtype": "default"}}
     df11 = {"class_type": "DFloat11ModelLoader", "inputs": {"dfloat11_model_name": a.df11}}
     runs = {"bf16": run(a.url, bf16, a.clip, a.vae, "bf16"),
+            "df11": run(a.url, df11, a.clip, a.vae, "df11"),
             "bf16_again": run(a.url, bf16, a.clip, a.vae, "bf16_again"),
-            "df11pack_df11": run(a.url, df11, a.clip, a.vae, "df11")}
-    import numpy as np
+            "df11_again": run(a.url, df11, a.clip, a.vae, "df11_again"),
+            "bf16_other_seed": run(a.url, bf16, a.clip, a.vae, "bf16_seed2", seed=20260930)}
     res = {"runs": {k: {x: y for x, y in v.items() if x != "_px"} for k, v in runs.items()}}
     if all(v["ok"] for v in runs.values()):
-        b, b2, d = (runs[k]["_px"].astype(int) for k in ("bf16", "bf16_again", "df11pack_df11"))
-        res["bf16_vs_bf16_again_max_abs_diff"] = int(abs(b - b2).max())
-        res["bf16_vs_df11_max_abs_diff"] = int(abs(b - d).max())
-        res["bf16_vs_df11_pixels_differing"] = int((b != d).any(-1).sum())
-        res["identical"] = runs["bf16"]["pixels_sha256"] == runs["df11pack_df11"]["pixels_sha256"]
-        # A comparison that can fail: one changed pixel is found.
-        d2 = runs["df11pack_df11"]["_px"].copy()
-        d2[0, 0, 0] ^= 1
-        res["check_one_changed_pixel_found"] = bool((runs["df11pack_df11"]["_px"] != d2).any())
+        px = {k: v["_px"].astype(int) for k, v in runs.items()}
+
+        def cmp(x, y):
+            return {"pixels_differing": int((px[x] != px[y]).any(-1).sum()),
+                    "max_abs_diff": int(abs(px[x] - px[y]).max()),
+                    "same_sha256": runs[x]["pixels_sha256"] == runs[y]["pixels_sha256"]}
+        res["compare"] = {f"{x} vs {y}": cmp(x, y) for x, y in (
+            ("bf16", "df11"), ("bf16", "bf16_again"), ("df11", "df11_again"),
+            ("bf16", "bf16_other_seed"))}
+        res["identical"] = res["compare"]["bf16 vs df11"]["same_sha256"]
+        # The comparison can fail: another seed must differ.
+        res["other_seed_differs"] = not res["compare"]["bf16 vs bf16_other_seed"]["same_sha256"]
     print(json.dumps(res, indent=1))
     with open(a.out, "w") as f:
         json.dump(res, f, indent=1)

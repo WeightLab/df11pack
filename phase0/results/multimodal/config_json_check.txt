@@ -1,7 +1,4 @@
-# config.json of each release against df11pack's for its definition (2026-09-29, local; df11pack at
-# 8230e5c + the Qwen2.5-VL rename change). df11pack's config.json made by compressing the
-# definition's synthetic stand-in (the config depends on the definition only); the release's
-# read at the revision named. "CRLF": equal once carriage returns are removed.
+# 2026-09-29 df11pack 662cf42; phase0/check_release_configs.sh
 Qwen3-VL-8B-Instruct-DF11@760d1fb49c: identical except CRLF line endings in the release
 Qwen3-VL-8B-Thinking-DF11@440fc38f72: identical except CRLF line endings in the release
 Qwen2.5-VL-7B-Instruct-DF11@951fc7b2be: identical except CRLF line endings in the release

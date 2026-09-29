@@ -1665,6 +1665,8 @@ and its tensor count against `split_positions`; and every uncompressed tensor in
 the same file. It does not check attribute *order* (the drift test against the
 official pattern_dicts does), and it cannot check values.
 
+*(Superseded 2026-09-29: the real-header check now also compares the dtype of tensors copied unchanged, and covers 39 definitions; see "mingyi456's multimodal releases, Krea-2, and a ComfyUI load" below: 25 of 32 exact.)*
+
 Not covered: 7 of the 35 definitions. Four have gated sources that need a Hugging
 Face token: `gemma-3`, `sd35-large-diffusers`, `flux-dev-diffusers` and
 `flux-kontext-dev-diffusers` (Kontext and Krea). Three have no real header fetched:
@@ -1712,6 +1714,8 @@ source does not have, which the design so far has never done.
 
 ## Decided and done: 23 of 28 now fit exactly
 
+*(Superseded 2026-09-29: the real-header check now also compares the dtype of tensors copied unchanged, and covers 39 definitions; see "mingyi456's multimodal releases, Krea-2, and a ComfyUI load" below: 25 of 32 exact.)*
+
 The user chose all three recommendations:
 
 - **Per-definition key rules** (`[keys]` in a definition: `strip_prefix`, `drop`,
@@ -1732,7 +1736,8 @@ The user chose all three recommendations:
   pip 0.5.0's own name — and its stand-in was regenerated in that layout.
 
 Result: **23 of 28 fit their real checkpoint exactly.** The 5 left are all non-BF16
-sources (HiDream F16; OmniGen2 ×2, Wan2.1 F32; Krea-2's five F32 tensors), which
+sources (HiDream F16; OmniGen2 ×2, Wan2.1 F32; Krea-2's five F32 tensors in units --
+174 F32 tensors in all, see 2026-09-29 below), which
 df11pack refuses by design; apart from dtype, each fits. Every rule is proven by a
 mutation that turns a test red.
 
@@ -1843,8 +1848,10 @@ the release's own config.json form):
 -Thinking (794 tensors each), Qwen2.5-VL-7B (747), Qwen2.5-Omni-7B (2,403), Qwen3.5-9B
 (772, source cast) and Krea-2 (379, source cast): every model file identical, SHA-256
 included. Each release's `config.json` has Windows line endings (CRLF) and is otherwise
-identical to df11pack's (`config_json_check.txt`); the official compressor on Linux
-writes LF, as df11pack does.
+identical to df11pack's (`config_json_check.txt`, made by
+`phase0/check_release_configs.sh`); the official compressor on Linux writes LF, as
+df11pack does (the official synthetic outputs, `phase0/out/official/synthetic-*/config.json`,
+have no CR).
 
 **Casting.** Krea-2's Comfy-Org checkpoint has 174 F32 tensors (5 inside units, 169
 outside); in the release all are BF16. `phase0/cast_bf16.py` casts every float tensor
@@ -1856,18 +1863,24 @@ not the dtype of tensors copied unchanged, so Qwen3.5's release (made from a cas
 source) passed it. It now compares them. That also found one divergence reported as a
 match since the first real-header check: in Chroma-Radiance's release the empty marker
 tensor `__x0__` (shape [0]) is F32, BF16 in the source. No weight differs, but the
-header does, so that file cannot be reproduced byte for byte. README corrected.
+header does, so that file cannot be reproduced byte for byte. README corrected; the
+2026-09-28 sections above that say "23 of 28" carry a note.
 
 **Synthetic fixtures.** `make_synthetic.py` expanded character classes character by
 character and failed on Qwen3.5's `[0,2-4,6-8]`; it now expands a class to the name
 characters it matches. The Qwen2.5-VL rename was narrowed to the three `model.` prefixes
-the checkpoint uses, so names already in module form are not renamed twice.
+the checkpoint uses, so names already in module form are not renamed twice. The byte
+check ran with the earlier rule (`^model\.`, built into the pod's binary); both rules
+map the checkpoint's 729 names identically
+(`phase0/results/multimodal/qwen25vl_rename_equivalence.txt`, from its script beside it;
+`real_names.rs` passes with the new rule).
 
 **ComfyUI.** ComfyUI a7169322, ComfyUI-DFloat11-Extended 414506d, A40: df11pack's
 Lumina-Image-2.0 file (SHA-256 cf33f6d2..., the release's) loaded with
 `DFloat11ModelLoader` gave exactly the BF16 model's 768 x 768 image, same workflow and
-seed. A second BF16 run meant as a determinism control was most likely served from
-ComfyUI's cache (2.0 s against 14.3 s), so it shows nothing.
+seed. A second BF16 run meant as a determinism control was served from ComfyUI's cache
+(`comfyui_server.log`: "Prompt executed in 0.11 seconds", against 13.56 s and 9.71 s),
+so it shows nothing. One prompt, one seed, 768 x 768, 20 steps.
 
 **Python binding** (`python/`): the same encoder, called from Python with a built-in
 name or a `pattern_dict`; `tests/test_binding.py` checks its output against the command's,

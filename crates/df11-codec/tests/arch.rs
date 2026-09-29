@@ -241,7 +241,10 @@ fn json_definitions_read_as_their_toml() {
     let bad = format!(
         r#"{base}, "unit": [{{"pattern": "a", "attrs": []}}], "keys": {{"drop": ["a("]}}}}"#
     );
-    assert!(ArchDef::from_json(&bad).is_err());
+    assert!(
+        matches!(ArchDef::from_json(&bad), Err(ArchError::BadKeyRule { .. })),
+        "a bad key regex must fail validation, not parsing"
+    );
     let good = format!(r#"{base}, "unit": [{{"pattern": "a", "attrs": []}}]}}"#);
     assert!(ArchDef::from_json(&good).is_ok());
 }

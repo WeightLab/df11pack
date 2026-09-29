@@ -113,8 +113,8 @@ NAME_CHARS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_"
 
 
 def instances(pattern):
-    """Concrete module names a pattern fullmatches: digit runs as 0 and 1, and
-    every member of a character class. A group such as SD3.5's
+    """Concrete module names a pattern fullmatches: digit runs as 0 and 1, every
+    name character a class accepts, and a token followed by `?` with and without it. A group such as SD3.5's
     `([0-9]|[1-2][0-9]|3[0-6])` is searched instead: the smallest and largest
     integer below 100 it accepts."""
     if "(" in pattern:
@@ -133,6 +133,7 @@ def instances(pattern):
             # set with a literal comma; a comma is not used in module names).
             choices.append([c for c in NAME_CHARS if re.fullmatch(t, c)])
         elif t == "?":                         # the previous token is optional
+            assert choices, f"{pattern}: '?' with nothing before it"
             choices[-1] = [""] + choices[-1]
         elif t.startswith("\\"):
             choices.append([t[1]])

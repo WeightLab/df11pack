@@ -1,0 +1,2 @@
+729 source names; mapped differently by the two rules: 0 []
+check: a module-form name maps differently: True

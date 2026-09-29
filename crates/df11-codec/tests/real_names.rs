@@ -1,4 +1,4 @@
-//! Definitions against real checkpoints -- names and shapes only.
+//! Definitions against real checkpoints -- names, shapes and dtypes; no weights.
 //!
 //! Every other test proves a definition is *reproduced*; stand-in models carry the
 //! definition's own module names, so they cannot show the definition fits a real
@@ -11,6 +11,8 @@
 //! - each unit's weight count equal to the release's `sign_mantissa` length, and
 //!   its tensor count to `split_positions` + 1 -- the concatenation membership;
 //! - every compressed tensor BF16;
+//! - every tensor copied unchanged with the release's dtype and shape (a release made
+//!   from a checkpoint cast to BF16 cannot be reproduced; those are listed in KNOWN);
 //! - every other tensor in the same place: a directory release's unit shards hold
 //!   exactly our siblings, its remainder exactly our passthrough; a single-file
 //!   release holds exactly what we would write.
