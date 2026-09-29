@@ -47,6 +47,15 @@ CASES = {
                                     ("DFloat11/Qwen-Image-DF11", None)),
     "wan-diffusers": (("Wan-AI/Wan2.1-T2V-14B-Diffusers", "dir:transformer"),
                       ("DFloat11/Wan2.1-T2V-14B-Diffusers-DF11", None)),
+    # transformers multimodal models, single file, against the Extended author's releases
+    "qwen3-vl-mingyi": (("Qwen/Qwen3-VL-8B-Instruct", "index:model.safetensors.index.json"),
+                        ("mingyi456/Qwen3-VL-8B-Instruct-DF11", None)),
+    "qwen2.5-vl-mingyi": (("Qwen/Qwen2.5-VL-7B-Instruct", "index:model.safetensors.index.json"),
+                          ("mingyi456/Qwen2.5-VL-7B-Instruct-DF11", None)),
+    "qwen2.5-omni-mingyi": (("Qwen/Qwen2.5-Omni-7B", "index:model.safetensors.index.json"),
+                            ("mingyi456/Qwen2.5-Omni-7B-DF11", None)),
+    "qwen3.5-mingyi": (("Qwen/Qwen3.5-9B", "index:model.safetensors.index.json"),
+                       ("mingyi456/Qwen3.5-9B-DF11", None)),
     # ComfyUI-native, against the Extended author's releases
     "flux-schnell-comfyui": (("Comfy-Org/flux1-schnell", ["flux1-schnell.safetensors"]),
                              ("mingyi456/FLUX.1-schnell-DF11-ComfyUI", ["flux1-schnell-DF11.safetensors"])),

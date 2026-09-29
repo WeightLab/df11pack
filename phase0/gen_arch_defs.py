@@ -35,7 +35,15 @@ SCALE_TO_WEIGHT = {"rename": [(r"\.scale$", ".weight")]}
 COSMOS = {"strip_prefix": ["net."],
           "drop": [r"^accum_", r"\._extra_state$",
                    r"^pos_embedder\.(seq|dim_spatial_range|dim_temporal_range)$"]}
+# transformers' load-time renaming (4.52+): Qwen2.5-VL checkpoints name the language
+# model `model.*` and the vision tower `visual.*`; the release has the module names.
+QWEN25_VL = {"rename": [(r"^model\.", "model.language_model."), (r"^visual\.", "model.visual.")],
+             "comment": "# transformers' key conversion (4.52+), as in the real release."}
 KEYS = {
+    "qwen2.5-vl-mingyi": QWEN25_VL,
+    # the release has no multi-token-prediction head: transformers does not load it
+    "qwen3.5-mingyi": {"drop": [r"^mtp\."],
+                       "comment": "# tensors transformers does not load, absent from the real release."},
     # observed: Flux-schnell, Chroma, Chroma-Radiance, FLUX.2-klein, Ovis
     "flux-schnell-comfyui": SCALE_TO_WEIGHT, "chroma-comfyui": SCALE_TO_WEIGHT,
     "chroma-radiance-comfyui": SCALE_TO_WEIGHT, "flux2-comfyui": SCALE_TO_WEIGHT,
@@ -49,7 +57,7 @@ KEYS = {
 
 
 def keys_toml(rules):
-    out = ["# ComfyUI key conversion, as in the real releases (FINDINGS).", "[keys]"]
+    out = [rules.get("comment", "# ComfyUI key conversion, as in the real releases (FINDINGS)."), "[keys]"]
     if rules.get("strip_prefix"):
         out.append("strip_prefix = [" + ", ".join(f'"{p}"' for p in rules["strip_prefix"]) + "]")
     if rules.get("drop"):
@@ -112,7 +120,8 @@ def extended(root, fx):
 # Transcribed from a published release's own dfloat11_config (the rest of those
 # carry `used_by`, from import_official_releases.py).
 FROM_RELEASE = {"qwen3-4b", "qwen3-8b", "flux-dev-diffusers", "chroma-diffusers",
-                "chroma-base-diffusers-mingyi"}
+                "chroma-base-diffusers-mingyi", "qwen3-vl-mingyi", "qwen2.5-vl-mingyi",
+                "qwen2.5-omni-mingyi", "qwen3.5-mingyi"}
 
 
 def origin(key, d):

@@ -126,6 +126,27 @@ fn check(name: &str, fx: &Value, def: &ArchDef) -> Vec<String> {
         bad.push(format!("source not BF16: {not_bf16:?} tensors to compress"));
     }
 
+    // Tensors copied unchanged must have the release's dtype and shape: df11pack never
+    // converts them, so a release made from a cast checkpoint cannot be reproduced.
+    let mut copied_dtype: BTreeMap<String, usize> = BTreeMap::new();
+    let copied = found
+        .passthrough
+        .iter()
+        .chain(found.units.iter().flat_map(|u| u.siblings.iter()));
+    for t in copied {
+        if let Some((rd, rs)) = rel.get(t) {
+            let (sd, ss) = lookup(t);
+            if sd != *rd {
+                *copied_dtype.entry(format!("{sd}->{rd}")).or_insert(0) += 1;
+            } else if ss != *rs {
+                bad.push(format!("{t}: shape {ss:?}, release {rs:?}"));
+            }
+        }
+    }
+    if !copied_dtype.is_empty() {
+        bad.push(format!("copied tensor dtype differs: {copied_dtype:?}"));
+    }
+
     // Placement of everything that is not compressed.
     let df11_of = |u: &str| -> Vec<String> { DF11.iter().map(|f| format!("{u}.{f}")).collect() };
     if def.layout.single_file() {
@@ -178,18 +199,48 @@ fn diff(bad: &mut Vec<String>, what: &str, want: &BTreeSet<String>, got: &BTreeS
 /// lines must contain. The test fails on anything else -- and on a listed
 /// divergence that no longer occurs, so this list cannot go stale. See FINDINGS,
 /// "Definitions against real checkpoints".
-const KNOWN: [(&str, &[&str], &str); 5] = [
-    // The release converted the source to BF16 first; df11pack refuses non-BF16.
-    ("hidream-i1-diffusers", &["source not BF16"], "F16 source"),
-    ("krea2-comfyui", &["source not BF16"], "5 F32 tensors"),
+const KNOWN: [(&str, &[&str], &str); 7] = [
+    // The release was made from the source cast to BF16 (as ComfyUI or transformers
+    // load it); df11pack refuses non-BF16 tensors to compress and copies the others
+    // unchanged. phase0/cast_bf16.py casts a checkpoint the same way first.
+    (
+        "hidream-i1-diffusers",
+        &["source not BF16", "copied tensor dtype"],
+        "F16 source",
+    ),
+    (
+        "krea2-comfyui",
+        &["source not BF16", "copied tensor dtype"],
+        "174 F32 tensors (5 in units), all BF16 in the release",
+    ),
     (
         "omnigen2-transformer-diffusers",
-        &["source not BF16"],
+        &["source not BF16", "copied tensor dtype"],
         "F32 source",
     ),
-    ("wan-diffusers", &["source not BF16"], "F32 source"),
+    (
+        "wan-diffusers",
+        &["source not BF16", "copied tensor dtype"],
+        "F32 source",
+    ),
     // Its tied lm_head is now reproduced; only the dtype remains.
-    ("omnigen2-mllm", &["source not BF16"], "F32 source"),
+    (
+        "omnigen2-mllm",
+        &["source not BF16", "copied tensor dtype"],
+        "F32 source",
+    ),
+    (
+        "qwen3.5-mingyi",
+        &["copied tensor dtype"],
+        "48 F32 tensors outside units, BF16 in the release",
+    ),
+    // `__x0__` is an empty marker tensor (shape [0]): BF16 in the source, F32 in the
+    // release. No data differs, but the header does, so the file hash cannot match.
+    (
+        "chroma-radiance-comfyui",
+        &["copied tensor dtype"],
+        "empty __x0__ marker is F32 in the release",
+    ),
 ];
 
 #[test]
@@ -208,8 +259,8 @@ fn definitions_fit_real_checkpoints() {
     let mut paths: Vec<_> = entries.map(|e| e.expect("read_dir entry").path()).collect();
     paths.sort();
     assert!(
-        paths.len() >= 28,
-        "{} real headers in {}; 28 are committed",
+        paths.len() >= 32,
+        "{} real headers in {}; 32 are committed",
         paths.len(),
         dir.display()
     );
