@@ -8,7 +8,7 @@
 # Run from the repository root on the pod: bash gpu_session/run_mingyi_followup.sh
 set -uo pipefail
 ROOT=$PWD; W=${W:-/root/w}; X=${X:-/root/x}; mkdir -p $W $X
-R=$ROOT/phase0/results/multimodal/followup; mkdir -p $R
+R=$ROOT/phase0/results/multimodal/${RUN:-followup}; mkdir -p $R   # RUN=final: the rerun on the final code
 LOG=$R/session.log
 log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$LOG"; }
 [ -s COMMIT ] || { echo "FAILED: no COMMIT file (the commit this copy was made from)"; exit 1; }
