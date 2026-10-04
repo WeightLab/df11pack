@@ -6,7 +6,7 @@ authors:
   - family-names: "Ferrerons Manich"
     given-names: "Arnau"
     orcid: "https://orcid.org/0009-0002-7245-7221"
-repository-code: "https://github.com/ArnauFerma/df11pack"
+repository-code: "https://github.com/WeightLab/df11pack"
 version: 0.1.1
 date-released: 2026-09-26
 abstract: >-

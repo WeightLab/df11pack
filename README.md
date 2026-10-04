@@ -31,7 +31,7 @@ measurement: [`docs/FINDINGS.md`](docs/FINDINGS.md), raw run data in
 
 ## Install
 
-Download the archive for your platform from [**Releases**](https://github.com/ArnauFerma/df11pack/releases), unpack, and run
+Download the archive for your platform from [**Releases**](https://github.com/WeightLab/df11pack/releases), unpack, and run
 `df11pack`. One static binary; nothing else to install. Linux (x86_64, aarch64),
 Windows (x86_64) and macOS (Apple Silicon).
 
@@ -178,7 +178,7 @@ The rules the work follows (evidence, wording, logs, tests, publishing) are in
 
 Testing a model on a GPU and reporting how it went helps most right now. See
 [CONTRIBUTING.md](CONTRIBUTING.md); questions go to
-[Discussions](https://github.com/ArnauFerma/df11pack/discussions), vulnerabilities to
+[Discussions](https://github.com/WeightLab/df11pack/discussions), vulnerabilities to
 [SECURITY.md](SECURITY.md). Everyone taking part follows the
 [Code of Conduct](CODE_OF_CONDUCT.md).
 

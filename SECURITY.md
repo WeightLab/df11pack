@@ -3,7 +3,7 @@
 ## Reporting
 
 Please report vulnerabilities privately through GitHub:
-[**Report a vulnerability**](https://github.com/ArnauFerma/df11pack/security/advisories/new).
+[**Report a vulnerability**](https://github.com/WeightLab/df11pack/security/advisories/new).
 Do not open a public issue. You should get a reply within a week; a fix and an
 advisory follow once the problem is confirmed.
 

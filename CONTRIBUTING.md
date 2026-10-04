@@ -12,7 +12,7 @@ fail) are in [NORMS.md](NORMS.md).
 - **Report a model that fails**, or ask for a new one: use the issue templates.
 - **Add a model definition**: see [docs/DEFINITIONS.md](docs/DEFINITIONS.md).
 
-Questions go to [Discussions](https://github.com/ArnauFerma/df11pack/discussions);
+Questions go to [Discussions](https://github.com/WeightLab/df11pack/discussions);
 security problems go through [SECURITY.md](SECURITY.md), not public issues.
 
 ## Development
