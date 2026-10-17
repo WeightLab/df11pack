@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "df11pack"
-version = "0.1.1"
+version = "0.1.2"
 description = "DFloat11 compressor (the df11pack command) as a Python function"
 requires-python = ">=3.9"
 license = "MIT"

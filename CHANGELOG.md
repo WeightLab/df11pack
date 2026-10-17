@@ -6,6 +6,8 @@ versions may change the command line.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-10-17
+
 ### Fixed
 
 - The single-file layout (`diffusers-single`) wrote the source's `model_type` into
@@ -30,7 +32,7 @@ versions may change the command line.
   `qwen2.5-vl-mingyi`, `qwen2.5-omni-mingyi`, `qwen3.5-mingyi`; each reproduced its
   release's model file byte for byte (Qwen3.5 from a source cast to BF16; Qwen2.5-VL
   with an earlier form of its rename rule that maps the checkpoint the same way).
-- A Python binding (`python/`, built with maturin; not on PyPI): `df11pack.compress`
+- A Python binding (`python/`, built with maturin; published on PyPI as `df11pack` from 0.1.2): `df11pack.compress`
   with a built-in name or a `pattern_dict` given at call time, and
   `compress_state_dict` for tensors in memory (needs torch, safetensors and numpy).
   Tested to give the command's output on a small synthetic Qwen3 model; the state_dict

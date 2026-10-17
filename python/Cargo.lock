@@ -78,7 +78,7 @@ dependencies = [
 
 [[package]]
 name = "df11-codec"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "rayon",
  "regex",
@@ -90,7 +90,7 @@ dependencies = [
 
 [[package]]
 name = "df11pack-py"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "df11-codec",
  "pyo3",

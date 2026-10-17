@@ -7,8 +7,8 @@ authors:
     given-names: "Arnau"
     orcid: "https://orcid.org/0009-0002-7245-7221"
 repository-code: "https://github.com/WeightLab/df11pack"
-version: 0.1.1
-date-released: 2026-09-26
+version: 0.1.2
+date-released: 2026-10-17
 abstract: >-
   An independent compressor for the DFloat11 lossless BF16 weight format that
   produces files byte-identical to the official compressor, in seconds and with

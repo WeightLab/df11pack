@@ -573,7 +573,7 @@ the compression), and `lm_head.weight`, dropped because `tie_word_embeddings` ma
 transformers share its storage with `model.embed_tokens.weight` — the same tie
 that breaks single-file mode (0.2).
 
-**H9 (diffusers path): NOT settled by measurement here.** No diffusers-layout
+**H9 (diffusers path): NOT settled by measurement here.** *(Superseded 2026-10-17: see section "H9, partly".)* No diffusers-layout
 output was produced locally, and downloading a multi-GB diffusion model was not
 justified for this question. What supports it is analysis only: `compress_model`
 is a single function shared verbatim by both layouts, and the detach-then-shard
@@ -830,7 +830,7 @@ independent cross-check.
 | H6 | Loaders ignore physical tensor order | **CONFIRMED** | identical logits through the real kernel (GPU session) |
 | H7 | `decode.ptx` loadable without CuPy | **CONFIRMED** | raw CUDA driver API via ctypes, bit-identical to CuPy |
 | H8 | Uncompressed tensors identical (LLM) | **CONFIRMED** | 132/132 byte-identical across two models |
-| H9 | Same, diffusers | **OPEN** | no diffusers output locally; closes as a by-product of Phase 2 |
+| H9 | Same, diffusers | **OPEN** *(superseded 2026-10-17: later partly closed, see section "H9, partly")* | no diffusers output locally; closes as a by-product of Phase 2 |
 | H10 | `config.json` rebuildable without heavy libs | **CONFIRMED** | stdlib rebuild, byte-for-byte on both fixtures |
 | H11 | Loader ignores shard grouping | **CONFIRMED** | identical logits from merged and interleaved variants |
 | H12 | CPU decoder scales with cores | **Deferred to Phase 5** | needs the decoder (still unmeasured after Phase 5: the decoder built there is sequential) |
@@ -1047,7 +1047,7 @@ keeps the source schema.)*
 
 ## Status
 
-- **H9 remains open for diffusers.** This closed the transformers path end to end. A diffusers output still has not been produced or loaded.
+- **H9 remains open for diffusers.** This closed the transformers path end to end. A diffusers output still has not been produced or loaded. *(Superseded 2026-10-17: synthetic diffusers outputs were later checked byte for byte; only what diffusers' real `save_pretrained` does to passthrough tensors is still untested. See section "H9, partly".)*
 
 ---
 
