@@ -1,7 +1,8 @@
 name: Release
 
 # Push a tag like v0.1.0 and this builds df11pack for every platform, packs each
-# binary with the README and licence, writes SHA256SUMS, and publishes a GitHub
+# binary with the README and licence, builds the Python wheels (Linux, Windows, macOS)
+# and the sdist, writes SHA256SUMS, and publishes a GitHub
 # Release whose notes are that version's section of CHANGELOG.md.
 
 on:
@@ -27,6 +28,8 @@ jobs:
           - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, archive: tar.gz }
           - { os: windows-latest, target: x86_64-pc-windows-msvc, archive: zip }
           - { os: macos-latest, target: aarch64-apple-darwin, archive: tar.gz }
+          # Intel Macs: cross-built on the Apple-silicon runner; the smoke test runs it under Rosetta 2 when present.
+          - { os: macos-latest, target: x86_64-apple-darwin, archive: tar.gz }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -40,8 +43,13 @@ jobs:
         run: |
           bin=target/${{ matrix.target }}/release/df11pack
           [ -f "$bin.exe" ] && bin="$bin.exe"
+          run=("$GITHUB_WORKSPACE/$bin")
+          if [ "${{ matrix.target }}" = x86_64-apple-darwin ]; then
+            arch -x86_64 /usr/bin/true 2>/dev/null || { echo "SKIP smoke test: no Rosetta 2 on this runner"; exit 0; }
+            run=(arch -x86_64 "$GITHUB_WORKSPACE/$bin")
+          fi
           # Definitions are built in: this must work from anywhere.
-          (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/$bin" architectures | head -3)
+          (cd "$RUNNER_TEMP" && "${run[@]}" architectures | head -3)
       - name: Package
         shell: bash
         run: |
@@ -60,8 +68,63 @@ jobs:
           name: ${{ matrix.target }}
           path: df11pack-*.${{ matrix.archive }}
 
+  # Python wheels (python/, built with maturin), so `pip install df11pack` needs no Rust on these platforms.
+  # One abi3 wheel per platform covers CPython 3.9 and later. Each wheel is installed and imported on its runner.
+  wheels:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, target: x86_64, manylinux: "2014" }
+          - { os: ubuntu-24.04-arm, target: aarch64, manylinux: "2014" }
+          - { os: windows-latest, target: x64, manylinux: "" }
+          - { os: macos-latest, target: aarch64, manylinux: "" }
+          - { os: macos-latest, target: x86_64, manylinux: "" }   # Intel Macs: cross-built, imported under Rosetta 2 if present
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build wheel
+        uses: PyO3/maturin-action@v1
+        with:
+          working-directory: python
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux || 'off' }}
+          args: --release --locked --out dist
+      - name: Install and import the wheel
+        shell: bash
+        run: |
+          py=python
+          if [ "${{ matrix.os }}" = macos-latest ] && [ "${{ matrix.target }}" = x86_64 ]; then
+            arch -x86_64 /usr/bin/true 2>/dev/null || { echo "SKIP import test: no Rosetta 2 on this runner"; exit 0; }
+            py="arch -x86_64 /usr/local/bin/python3"
+            [ -x /usr/local/bin/python3 ] || { echo "SKIP import test: no x86_64 Python on this runner"; exit 0; }
+          fi
+          $py -m pip install --no-index --find-links python/dist df11pack
+          (cd "$RUNNER_TEMP" && $py -c "import df11pack; a = df11pack.architectures(); assert len(a) > 0, a; print(len(a), 'definitions')")
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheel-${{ matrix.os }}-${{ matrix.target }}
+          path: python/dist/*.whl
+
+  sdist:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: PyO3/maturin-action@v1
+        with:
+          working-directory: python
+          command: sdist
+          args: --out dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sdist
+          path: python/dist/*.tar.gz
+
   publish:
-    needs: build
+    needs: [build, wheels, sdist]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     steps:
@@ -70,6 +133,7 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      # The wheels and the sdist are release assets too; the PyPI upload stays manual (twine, the author's token).
       - name: Checksums
         run: cd dist && sha256sum df11pack-* > SHA256SUMS && cat SHA256SUMS
       - name: Notes from CHANGELOG.md
