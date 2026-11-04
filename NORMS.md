@@ -153,6 +153,11 @@ with the code is a bug.
 5.6 Run the full test suite, the linter and the formatter before every commit that
 touches code.
 
+5.7 **A logged exit status must be the program's.** Save it right after the command
+(`cmd; rc=$?`) and log `$rc`: a `$(...)` in the same line runs first and replaces `$?`.
+*Found (2026-11-04): run scripts that logged `echo "$(date -u +%T) ... exit $?"`, which
+records date's status, 0, whatever the program did.*
+
 ## 6. Publishing
 
 6.1 **Before anything goes public** (a release, a paper, a post, an arXiv upload),
