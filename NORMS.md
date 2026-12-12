@@ -183,6 +183,16 @@ and organized**: a structure a stranger can follow, no stale or misplaced files,
 that read well, nothing left behind by moves (files, git history). This is the last
 step, after the review of 6.1; do not reorganize speculatively before it.
 
+6.6 **Scan the whole history before a repo goes public**: run gitleaks over every commit
+(`gitleaks git --log-opts="--all" .`) and keep its report with the review. gitleaks finds
+keys and tokens, not names: also search the history (`git log -p --all`) for user names,
+host names, home paths and private network names. Anything found is removed from the
+history before the repo is made public. Rewriting a repo that already exists on GitHub is
+not enough: GitHub keeps serving the old commits by their hashes, so push the clean
+history to a new repository and delete the old one.
+*Found (2026-12-12): two repos rewritten in October to remove a host name and a home
+path still served the old commits by hash on GitHub.*
+
 ## 7. Authorship and privacy
 
 7.1 The code, docs and measurements are made largely with Claude Code (Anthropic)
