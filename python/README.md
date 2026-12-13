@@ -35,7 +35,8 @@ definition expects; tensors that share memory (tied weights) are refused, keep o
 
 ## Build
 
-Not on PyPI. From this directory, with Rust and maturin installed:
+On PyPI since 0.1.2 (`pip install df11pack`; *this line said "Not on PyPI" until 2026-12-13*). To build it, from this
+directory, with Rust and maturin installed:
 
 ```sh
 pip install maturin

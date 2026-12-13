@@ -103,7 +103,8 @@ releases byte for byte. Not every release was made this way: Qwen2.5-Omni's keep
 checked: ComfyUI and transformers cast when they load a model in BF16.)
 
 From Python: [python/README.md](python/README.md) (a built-in name or a `pattern_dict`
-at call time; tensors in memory are written to a temporary file first). Not on PyPI.
+at call time; tensors in memory are written to a temporary file first). On PyPI since 0.1.2: `pip install df11pack`
+(*this line said "Not on PyPI" until 2026-12-13*).
 
 A new model is a small TOML file; pass its path to `--arch`, or put it in a folder
 named by `DF11PACK_ARCH_DIR` (the file name without `.toml` is then the name
