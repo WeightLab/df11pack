@@ -68,6 +68,9 @@ measurement of".
 number and its scope, not by adjectives. Write for humans first (AIs read it too):
 keep verbosity to the minimum, keep the tone cold and precise, and say nothing that
 is not exact. Jokes and informal tone belong in posts elsewhere, never in the repos.
+*Exception (2026-12-13):* the organization's profile page (`WeightLab/.github`, `profile/README.md`) is not a work
+repo. Its opening is the author speaking to the reader, in the author's own casual voice, set apart in a box labelled
+as an editorial note. Everything outside that box follows these rules, and so does every fact inside it.
 
 2.8 **Use exact values, not convenient ones.** Write 9.8 m/s², not 10: a rounded or
 remembered value carried into a later step becomes an error down the pipeline. Use
